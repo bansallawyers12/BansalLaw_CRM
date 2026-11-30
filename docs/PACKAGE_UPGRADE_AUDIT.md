@@ -36,7 +36,6 @@ Upgrade these only with a migration plan and regression testing (calendar, table
 | `@fullcalendar/interaction` | 6.1.21 | **7.x** | 6 → 7 | Must match `@fullcalendar/core`. |
 | `datatables.net` | 2.3.8 | **3.0.4** | 2 → 3 | Breaking API/CSS; update `datatables.net-bs5` in lockstep. |
 | `datatables.net-bs5` | 2.3.8 | **3.0.4** | 2 → 3 | Bootstrap 5 styling package for DataTables 3. |
-| `jquery` | 3.7.1 | **4.0.0** | 3 → 4 | High risk for legacy Blade / DataTables glue; pin at 3.x until audited. |
 
 **Recommended action:** Stay on current majors until a dedicated migration sprint. Prefer patch/minor updates in section 2 first.
 

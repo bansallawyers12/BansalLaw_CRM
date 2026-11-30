@@ -757,8 +757,6 @@
         });
     };
     </script>
-    {{-- app.min.js: legacy Popper/Bootstrap/moment bundle (jQuery stripped; CDN 3.7.1 above must load first) --}}
-    <script src="{{asset('js/app.min.js')}}"></script>
     @stack('datatables')
     @stack('tinymce')
     @include('components.flatpickr-scripts')

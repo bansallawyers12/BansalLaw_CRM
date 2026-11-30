@@ -219,7 +219,7 @@ Versions below match the current `composer.lock` / `package.json` (Jul 2026). Re
 | `@tailwindcss/forms` | ^0.5.11 | Form styling |
 | `alpinejs` | ^3.15.3 | Lightweight JS reactivity |
 | `axios` | ^1.11.0 | HTTP client |
-| `jquery` | 3.7.1 | Legacy Blade / DataTables glue |
+| `jquery` | 4.1.0 | Legacy Blade / DataTables glue |
 | `bootstrap` | ^5.3.7 | CRM UI framework (copied to `public/`) |
 | `@fortawesome/fontawesome-free` | ^7.3.0 | Icons |
 | `@fullcalendar/core` | ^6.1.20 | Calendar (daygrid, timegrid, list, interaction) |

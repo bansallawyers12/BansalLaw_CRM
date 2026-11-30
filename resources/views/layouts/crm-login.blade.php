@@ -61,8 +61,6 @@ body.crm-login-page::-webkit-scrollbar {
 		var site_url = "<?php echo URL::to('/'); ?>";
 	</script>
 	<script src="{{ asset('js/jquery.min.js') }}"></script>
-	{{-- app.min.js: legacy Popper/Bootstrap/moment bundle (jQuery stripped; CDN 3.7.1 above must load first) --}}
-	<script src="{{asset('js/app.min.js')}}"></script>
 	@include('components.bootstrap5-scripts')
 	<script src="{{asset('js/bootstrap5-jquery-compat.js')}}"></script>
 	<script src="{{asset('js/scripts.js')}}"></script>
