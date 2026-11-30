@@ -4,16 +4,17 @@ $(window).on("load", function () {
   $(".loader").fadeOut("slow");
 });
 
-// Initialize Feather Icons when DOM is ready
+// Initialize Feather Icons when DOM is ready (no-op if library not on this page)
 $(document).ready(function() {
-    if (typeof feather !== 'undefined') {
+    if (typeof feather !== 'undefined' && typeof feather.replace === 'function') {
         feather.replace();
-    } else {
-        console.error('Feather Icons library not loaded');
     }
 });
 // Global
 $(function () {
+  // Preserve niceScroll when the plugin is loaded; skip safely when it is not.
+  var nicescrollAvailable = typeof $.fn.niceScroll === 'function';
+
   let sidebar_nicescroll_opts = {
     cursoropacitymin: 0,
     cursoropacitymax: 0.8,
@@ -44,8 +45,10 @@ $(function () {
 
   var sidebar_dropdown = function () {
     if ($(".main-sidebar").length) {
-      $(".main-sidebar").niceScroll(sidebar_nicescroll_opts);
-      sidebar_nicescroll = $(".main-sidebar").getNiceScroll();
+      if (nicescrollAvailable) {
+        $(".main-sidebar").niceScroll(sidebar_nicescroll_opts);
+        sidebar_nicescroll = $(".main-sidebar").getNiceScroll();
+      }
 
       $(".main-sidebar .sidebar-menu li a.has-dropdown")
         .off("click")
@@ -64,14 +67,14 @@ $(function () {
   };
   sidebar_dropdown();
 
-  if ($("#top-5-scroll").length) {
+  if (nicescrollAvailable && $("#top-5-scroll").length) {
     $("#top-5-scroll")
       .css({
         height: 315
       })
       .niceScroll();
   }
-  if ($("#scroll-new").length) {
+  if (nicescrollAvailable && $("#scroll-new").length) {
     $("#scroll-new")
       .css({
         height: 200
@@ -104,6 +107,7 @@ $(function () {
         overflow: "hidden"
       });
       setTimeout(function () {
+        if (!nicescrollAvailable) return;
         $(".main-sidebar").niceScroll(sidebar_nicescroll_opts);
         sidebar_nicescroll = $(".main-sidebar").getNiceScroll();
       }, 500);
@@ -203,8 +207,10 @@ $(function () {
     if (w.outerWidth() <= 1024) {
       if ($("body").hasClass("sidebar-mini")) {
         toggle_sidebar_mini(false);
-        $(".main-sidebar").niceScroll(sidebar_nicescroll_opts);
-        sidebar_nicescroll = $(".main-sidebar").getNiceScroll();
+        if (nicescrollAvailable) {
+          $(".main-sidebar").niceScroll(sidebar_nicescroll_opts);
+          sidebar_nicescroll = $(".main-sidebar").getNiceScroll();
+        }
       }
 
       $("body").addClass("sidebar-gone");
@@ -255,6 +261,7 @@ $(function () {
           )
         );
         setTimeout(function () {
+          if (!nicescrollAvailable) return;
           sidebar_nicescroll = main_sidebar.niceScroll(sidebar_nicescroll_opts);
           sidebar_nicescroll = main_sidebar.getNiceScroll();
         }, 700);
@@ -369,6 +376,7 @@ $(function () {
   $(".message-toggle")
     .parent()
     .on("shown.bs.dropdown", function () {
+      if (!nicescrollAvailable) return;
       $(".dropdown-list-message").niceScroll({
         cursoropacitymin: 0.3,
         cursoropacitymax: 0.8,
@@ -1157,7 +1165,9 @@ $(function () {
     if (!mouse_is_inside) $(".settingSidebar").removeClass("showSettingPanel");
   });
 
-  $(".settingSidebar-body").niceScroll();
+  if (nicescrollAvailable) {
+    $(".settingSidebar-body").niceScroll();
+  }
 
   // theme change event
   $(".choose-theme li").on("click", function () {

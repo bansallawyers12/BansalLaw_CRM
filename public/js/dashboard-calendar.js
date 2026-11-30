@@ -32,6 +32,13 @@
         return url;
     }
 
+    /** FullCalendar v7 removed updateSize(); keep call only when the API exists. */
+    function refreshCalendarSize(calendar) {
+        if (calendar && typeof calendar.updateSize === 'function') {
+            calendar.updateSize();
+        }
+    }
+
     function updateCalendarSubtitle() {
         var el = document.getElementById('dashboardCalendarSubtitle');
         var select = document.getElementById('dashboardCalendarStaffView');
@@ -2141,13 +2148,6 @@
                     center: 'title',
                     right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek',
                 },
-                buttonText: {
-                    today: 'Today',
-                    month: 'Month',
-                    week: 'Week',
-                    day: 'Day',
-                    list: 'List',
-                },
                 height: 'auto',
                 expandRows: true,
                 fixedWeekCount: false,
@@ -2264,12 +2264,12 @@
             initUpcomingLazyLoad(tz);
             window.staffDashboardCalendar = calendar;
             window.requestAnimationFrame(function () {
-                calendar.updateSize();
+                refreshCalendarSize(calendar);
             });
             document.addEventListener('scroll', hideEventTooltip, true);
             window.addEventListener('resize', function () {
                 hideEventTooltip();
-                calendar.updateSize();
+                refreshCalendarSize(calendar);
             });
 
             calendarEl.addEventListener('mouseover', function (e) {
