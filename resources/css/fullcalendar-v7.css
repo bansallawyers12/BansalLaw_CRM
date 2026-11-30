@@ -174,11 +174,6 @@
     cursor: not-allowed;
 }
 
-.booking-calendar-page .calendar-v7-container .crm-fc-button-primary {
-    background-color: var(--navy) !important;
-    border-color: var(--navy) !important;
-}
-
 .booking-calendar-page .calendar-v7-container .crm-fc-button-active:not(:disabled),
 .booking-calendar-page .calendar-v7-container .crm-fc-button-active:not(:disabled):hover {
     background-color: var(--sidebar-active) !important;
@@ -196,85 +191,18 @@
     filter: brightness(0.95);
 }
 
-.booking-calendar-page .calendar-v7-container .fc-day-today {
-    background-color: rgba(254, 250, 232, 0.65) !important;
-}
-
-.booking-calendar-page .calendar-v7-container .fc .fc-daygrid-day-frame {
-    min-height: 96px;
-}
-
-.booking-calendar-page .calendar-v7-container .fc .fc-scrollgrid {
-    border-radius: 8px;
-    overflow: hidden;
-    border-color: var(--border) !important;
-}
-
-.booking-calendar-page .calendar-v7-container .fc .fc-daygrid-day {
-    transition: background-color 0.15s ease;
-}
-
-.booking-calendar-page .calendar-v7-container .fc .fc-daygrid-day:hover {
-    background-color: rgba(221, 234, 248, 0.35);
-}
-
-/*
- * Date / label colours — docs/theme.md
- * Body dates: --text-dark; secondary / outside month: --text-muted; today: --navy (headings);
- * Weekday column titles: --text-muted (labels); link hover: --sidebar-active (breadcrumb active).
- */
-.booking-calendar-page .calendar-v7-container .fc .fc-daygrid-day-number,
-.booking-calendar-page .calendar-v7-container .fc a.fc-daygrid-day-number {
-    color: var(--text-dark) !important;
+.booking-calendar-page .calendar-v7-container .crm-fc-day-number {
+    color: var(--text-dark);
     font-weight: 500;
 }
 
-.booking-calendar-page .calendar-v7-container .fc a.fc-daygrid-day-number:hover {
-    color: var(--sidebar-active) !important;
+.booking-calendar-page .calendar-v7-container .crm-fc-day-number:hover {
+    color: var(--sidebar-active);
 }
 
-.booking-calendar-page .calendar-v7-container .fc .fc-day-today:not(.fc-day-other) .fc-daygrid-day-number,
-.booking-calendar-page .calendar-v7-container .fc .fc-day-today:not(.fc-day-other) a.fc-daygrid-day-number {
-    color: var(--navy) !important;
-    font-weight: 700;
-}
-
-.booking-calendar-page .calendar-v7-container .fc .fc-day-other .fc-daygrid-day-number,
-.booking-calendar-page .calendar-v7-container .fc .fc-day-other a.fc-daygrid-day-number {
-    color: var(--text-muted) !important;
+.booking-calendar-page .calendar-v7-container .booking-cal-day-past .crm-fc-day-number {
+    color: var(--text-muted);
     font-weight: 400;
-    opacity: 0.88;
-}
-
-.booking-calendar-page .calendar-v7-container .fc .fc-col-header-cell-cushion,
-.booking-calendar-page .calendar-v7-container .fc a.fc-col-header-cell-cushion {
-    color: var(--text-muted) !important;
-    font-weight: 600;
-}
-
-.booking-calendar-page .calendar-v7-container .fc .fc-timegrid-axis-cushion,
-.booking-calendar-page .calendar-v7-container .fc .fc-timegrid-slot-label-cushion {
-    color: var(--text-muted) !important;
-}
-
-.booking-calendar-page .calendar-v7-container .fc .fc-list-day-text,
-.booking-calendar-page .calendar-v7-container .fc .fc-list-day-side-text,
-.booking-calendar-page .calendar-v7-container .fc a.fc-list-day-text {
-    color: var(--text-dark) !important;
-}
-
-.booking-calendar-page .calendar-v7-container .fc .fc-list-day-side-text {
-    color: var(--text-muted) !important;
-}
-
-.booking-calendar-page .calendar-v7-container .fc .fc-more-link {
-    color: var(--sidebar-active) !important;
-    font-weight: 600;
-}
-
-.booking-calendar-page .calendar-v7-container .fc .fc-day-sat,
-.booking-calendar-page .calendar-v7-container .fc .fc-day-sun {
-    background-color: rgba(221, 234, 248, 0.38);
 }
 
 @media (max-width: 768px) {
@@ -294,43 +222,10 @@
     }
 }
 
-.booking-calendar-page .calendar-v7-container .crm-fc-event-loading {
-    animation: fc-booking-pulse 1.5s ease-in-out infinite;
-}
-
-@keyframes fc-booking-pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.55; }
-}
-
-.booking-calendar-page .calendar-v7-container .fc-popover {
+.booking-calendar-page .crm-fc-popover {
     z-index: 1050;
     box-shadow: 0 0.5rem 1rem rgba(30, 61, 96, 0.12);
     border-color: var(--border);
-}
-
-.booking-calendar-page .calendar-v7-container .fc-col-header-cell {
-    font-weight: 600;
-    padding: 0.5rem;
-    background-color: var(--page-bg);
-    color: var(--text-muted);
-    border-color: var(--border);
-}
-
-.booking-calendar-page .calendar-v7-container .fc-timegrid-slot {
-    height: 3rem;
-}
-
-.booking-calendar-page .calendar-v7-container .fc-timegrid-event {
-    border-radius: 6px;
-}
-
-.booking-calendar-page .calendar-v7-container .fc-list-event:hover {
-    background-color: #ebf3ff;
-}
-
-.booking-calendar-page .calendar-v7-container .fc-list-event-dot {
-    border-width: 8px !important;
 }
 
 .booking-calendar-page .calendar-v7-container .crm-fc-event-time {

@@ -381,51 +381,7 @@
     border-radius: 0 8px 8px 0 !important;
 }
 
-.dashboard-calendar-container .fc-scrollgrid {
-    border-radius: 10px;
-    overflow: hidden;
-    border-color: rgba(200, 220, 239, 0.75) !important;
-}
-
-.dashboard-calendar-container .fc-col-header-cell-cushion {
-    padding: 10px 0;
-    font-size: 0.6875rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-muted-color);
-}
-
-.dashboard-calendar-container .fc .fc-view-harness {
-    min-height: 0;
-}
-
-/* Hide scrollbars on calendar grid — no visible scrollbar, layout unchanged */
-.dashboard-calendar-container .fc-scroller,
-.dashboard-calendar-container .fc-scroller-harness,
-.dashboard-calendar-container .fc-scroller-liquid-absolute {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-}
-
-.dashboard-calendar-container .fc-scroller::-webkit-scrollbar,
-.dashboard-calendar-container .fc-scroller-harness::-webkit-scrollbar,
-.dashboard-calendar-container .fc-scroller-liquid-absolute::-webkit-scrollbar {
-    display: none;
-    width: 0;
-    height: 0;
-}
-
-.dashboard-calendar-container .fc-daygrid-day-frame {
-    min-height: 6rem;
-}
-
-.dashboard-calendar-container .fc-daygrid-day-events {
-    padding: 0 3px 4px;
-    margin-bottom: 2px;
-}
-
-.dashboard-calendar-container .fc-daygrid-day-number {
+.dashboard-calendar-container .crm-fc-day-number {
     color: var(--text-color);
     font-weight: 500;
     padding: 4px 6px;
@@ -512,14 +468,6 @@
 .dashboard-cal-legend-swatch.event-deadline { background: #c82333; }
 .dashboard-cal-legend-swatch.event-reminder { background: #e0a800; }
 .dashboard-cal-legend-swatch.event-other { background: #5a6268; }
-
-.dashboard-calendar-container .fc-daygrid-more-link {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--primary-color);
-    padding: 1px 4px;
-    margin-top: 1px;
-}
 
 .dashboard-calendar-container .crm-fc-event.event-court,
 .dashboard-calendar-container .crm-fc-event.event-kind-court_hearing {
@@ -5132,15 +5080,6 @@ a.responsible-matters-primary:hover {
     flex: none !important;
 }
 
-.dashboard-calendar-container .fc-scroller,
-.dashboard-calendar-container .fc-scroller-harness,
-.dashboard-calendar-container .fc-scroller-liquid-absolute,
-.dashboard-calendar-container .fc-view-harness,
-.dashboard-calendar-container .fc-view-harness-active {
-    overflow: visible !important;
-    height: auto !important;
-}
-
 .dashboard-calendar-wrapper,
 .dashboard-upcoming-panel {
     padding: 8px 10px !important;
@@ -5159,17 +5098,8 @@ a.responsible-matters-primary:hover {
     margin-bottom: 6px !important;
 }
 
-.dashboard-calendar-container .fc-scrollgrid,
 .dashboard-calendar-container .crm-fc-button {
     border-radius: 3px !important;
-}
-
-.dashboard-calendar-container .fc-daygrid-day-frame {
-    min-height: 5.5rem !important;
-}
-
-.dashboard-calendar-container .fc-col-header-cell-cushion {
-    padding: 4px 0 !important;
 }
 
 .dashboard-calendar-legend {
