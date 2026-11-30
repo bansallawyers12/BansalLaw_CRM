@@ -1154,7 +1154,7 @@ class StaffPersonalCalendarFeedService
             : 'Appointment';
         $title = $clientName . ' (' . $meetingTypeDisplay . ')';
 
-        return [
+        $payload = [
             'id' => 'booking-' . $appointment->id,
             'event_kind' => 'website_booking',
             'booking_appointment_id' => $appointment->id,
@@ -1190,6 +1190,8 @@ class StaffPersonalCalendarFeedService
             'consultant' => optional($appointment->consultant)->name,
             'calendar_type' => optional($appointment->consultant)->calendar_type,
         ];
+
+        return app(BookingCalendarExternalFeed::class)->enrichClientFileLink($payload);
     }
 
     /**

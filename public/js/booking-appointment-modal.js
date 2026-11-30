@@ -208,7 +208,19 @@
         var isPaid = !!props.is_paid;
         var finalAmount = parseFloat(props.final_amount || 0);
         var status = props.status || 'pending';
+        var clientHref = props.client_detail_url || '';
+        if (!clientHref && props.client_id_encoded) {
+            clientHref = '/clients/detail/' + encodeURIComponent(props.client_id_encoded);
+        }
         var clientName = escapeHtml(props.client_name || 'Client');
+        if (clientHref && props.client_name) {
+            clientName =
+                '<a href="' +
+                escapeHtml(clientHref) +
+                '" target="_blank" rel="noopener" class="booking-calendar-link">' +
+                clientName +
+                '</a>';
+        }
 
         var meetingTypeField = canManage
             ? '<span id="meetingTypeDisplay-' +
@@ -421,6 +433,9 @@
                 openFromProps({
                     booking_appointment_id: d.id,
                     client_name: d.client_name,
+                    client_id: d.client_id,
+                    client_id_encoded: d.client_id_encoded,
+                    client_detail_url: d.client_detail_url,
                     client_email: d.client_email,
                     client_phone: d.client_phone,
                     appointment_datetime: d.appointment_datetime,

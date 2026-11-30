@@ -8,12 +8,19 @@ use App\Support\StaffClientVisibility;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Throwable;
 
 class BookingCalendarExternalFeed
 {
+    /** @var array<string, int|null> */
+    private static array $clientIdByEmail = [];
+
+    /** @var array<string, int|null> */
+    private static array $clientIdByPhone = [];
+
     public function __construct(
         protected AppointmentApiService $appointmentApi
     ) {}
@@ -393,17 +400,13 @@ class BookingCalendarExternalFeed
      */
     public function calendarPayloadFromModel(BookingAppointment $appointment): array
     {
-        $encodedClientId = $appointment->client_id
-            ? base64_encode(convert_uuencode($appointment->client_id))
-            : null;
-
-        return [
+        return $this->enrichClientFileLink([
             'id' => $appointment->id,
             'crm_appointment_id' => $appointment->id,
             'bansal_appointment_id' => $appointment->bansal_appointment_id,
             'read_only' => false,
             'client_id' => $appointment->client_id,
-            'client_id_encoded' => $encodedClientId,
+            'client_id_encoded' => null,
             'client_name' => $appointment->client_name,
             'client_email' => $appointment->client_email,
             'client_phone' => $this->scalarForCalendar($appointment->client_phone),
@@ -425,7 +428,7 @@ class BookingCalendarExternalFeed
                 'id' => $appointment->consultant->id,
                 'name' => $appointment->consultant->name,
             ] : null,
-        ];
+        ]);
     }
 
     /**
@@ -436,11 +439,165 @@ class BookingCalendarExternalFeed
     {
         $bid = $row['bansal_appointment_id'] ?? null;
 
-        return array_merge($row, [
+        return $this->enrichClientFileLink(array_merge($row, [
             'id' => $bid,
             'crm_appointment_id' => null,
             'read_only' => true,
-        ]);
+        ]));
+    }
+
+    /**
+     * Point a calendar row at the CRM client file.
+     * Uses the linked client id, then the booking email, then the phone number.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    public function enrichClientFileLink(array $payload): array
+    {
+        $clientId = $this->resolveCrmClientId($payload);
+        if ($clientId === null) {
+            return $payload;
+        }
+
+        $encoded = base64_encode(convert_uuencode((string) $clientId));
+        $payload['client_id'] = $payload['client_id'] ?? $clientId;
+        $payload['client_id_encoded'] = $encoded;
+        $payload['client_detail_url'] = url('/clients/detail/' . $encoded);
+
+        return $payload;
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    protected function resolveCrmClientId(array $payload): ?int
+    {
+        $existing = $payload['client_id'] ?? null;
+        if (is_numeric($existing) && (int) $existing > 0) {
+            return (int) $existing;
+        }
+
+        $email = strtolower(trim((string) ($payload['client_email'] ?? '')));
+        if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            if (! array_key_exists($email, self::$clientIdByEmail)) {
+                self::$clientIdByEmail[$email] = $this->findClientIdByEmail($email);
+            }
+            if (self::$clientIdByEmail[$email]) {
+                return self::$clientIdByEmail[$email];
+            }
+        }
+
+        $digits = preg_replace('/\D+/', '', (string) ($payload['client_phone'] ?? '')) ?? '';
+        if (strlen($digits) >= 8) {
+            $tail = substr($digits, -9);
+            if (! array_key_exists($tail, self::$clientIdByPhone)) {
+                self::$clientIdByPhone[$tail] = $this->findClientIdByPhone($tail);
+            }
+            if (self::$clientIdByPhone[$tail]) {
+                return self::$clientIdByPhone[$tail];
+            }
+        }
+
+        $name = $this->normalizePersonName((string) ($payload['client_name'] ?? ''));
+        if ($name !== '') {
+            $cacheKey = 'name:' . $name;
+            if (! array_key_exists($cacheKey, self::$clientIdByEmail)) {
+                self::$clientIdByEmail[$cacheKey] = $this->findClientIdByName($name);
+            }
+            if (self::$clientIdByEmail[$cacheKey]) {
+                return self::$clientIdByEmail[$cacheKey];
+            }
+        }
+
+        return null;
+    }
+
+    protected function normalizePersonName(string $name): string
+    {
+        $name = trim(preg_replace('/\s+/', ' ', $name) ?? '');
+        $name = trim($name, " \t.");
+
+        return strtolower($name);
+    }
+
+    protected function findClientIdByEmail(string $email): ?int
+    {
+        try {
+            return $this->lookupClientIdByEmail($email);
+        } catch (Throwable $e) {
+            Log::warning('Calendar client-file lookup by email failed', ['error' => $e->getMessage()]);
+
+            return null;
+        }
+    }
+
+    protected function lookupClientIdByEmail(string $email): ?int
+    {
+        $id = DB::table('admins')
+            ->whereIn('type', ['client', 'lead'])
+            ->whereRaw('LOWER(email) = ?', [$email])
+            ->orderByRaw("CASE WHEN type = 'client' THEN 0 ELSE 1 END")
+            ->orderByDesc('id')
+            ->value('id');
+        if ($id) {
+            return (int) $id;
+        }
+
+        $fromEmails = DB::table('client_emails')
+            ->join('admins', 'admins.id', '=', 'client_emails.client_id')
+            ->whereIn('admins.type', ['client', 'lead'])
+            ->whereRaw('LOWER(client_emails.email) = ?', [$email])
+            ->orderByRaw("CASE WHEN admins.type = 'client' THEN 0 ELSE 1 END")
+            ->orderByDesc('admins.id')
+            ->value('admins.id');
+
+        return $fromEmails ? (int) $fromEmails : null;
+    }
+
+    protected function findClientIdByPhone(string $tail): ?int
+    {
+        try {
+            $id = DB::table('admins')
+                ->whereIn('type', ['client', 'lead'])
+                ->whereRaw("RIGHT(regexp_replace(COALESCE(phone, ''), '\\D', '', 'g'), ?) = ?", [strlen($tail), $tail])
+                ->orderByRaw("CASE WHEN type = 'client' THEN 0 ELSE 1 END")
+                ->orderByDesc('id')
+                ->value('id');
+
+            return $id ? (int) $id : null;
+        } catch (Throwable $e) {
+            Log::warning('Calendar client-file lookup by phone failed', ['error' => $e->getMessage()]);
+
+            return null;
+        }
+    }
+
+    /**
+     * Link only when one client or lead has this display name.
+     */
+    protected function findClientIdByName(string $normalizedName): ?int
+    {
+        try {
+            $ids = DB::table('admins')
+                ->whereIn('type', ['client', 'lead'])
+                ->whereRaw(
+                    "LOWER(TRIM(BOTH '.' FROM TRIM(CONCAT(first_name, ' ', COALESCE(last_name, ''))))) = ?",
+                    [$normalizedName]
+                )
+                ->orderByRaw("CASE WHEN type = 'client' THEN 0 ELSE 1 END")
+                ->limit(2)
+                ->pluck('id');
+            if ($ids->count() !== 1) {
+                return null;
+            }
+
+            return (int) $ids->first();
+        } catch (Throwable $e) {
+            Log::warning('Calendar client-file lookup by name failed', ['error' => $e->getMessage()]);
+
+            return null;
+        }
     }
 
     /**

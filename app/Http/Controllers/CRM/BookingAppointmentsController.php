@@ -2715,13 +2715,20 @@ class BookingAppointmentsController extends Controller
     {
         $appointment = BookingAppointment::with(['client', 'consultant', 'assignedBy'])->findOrFail($id);
         $this->assertBookingAppointmentAccess($appointment);
+        $clientFile = $this->calendarExternalFeed->enrichClientFileLink([
+            'client_id' => $appointment->client_id,
+            'client_email' => $appointment->client_email,
+            'client_phone' => $appointment->client_phone,
+        ]);
 
         return response()->json([
             'success' => true,
             'data' => [
                 'id' => $appointment->id,
                 'bansal_appointment_id' => $appointment->bansal_appointment_id,
-                'client_id' => $appointment->client_id,
+                'client_id' => $clientFile['client_id'] ?? $appointment->client_id,
+                'client_id_encoded' => $clientFile['client_id_encoded'] ?? null,
+                'client_detail_url' => $clientFile['client_detail_url'] ?? null,
                 'client_name' => $appointment->client_name,
                 'client_email' => $appointment->client_email,
                 'client_phone' => $appointment->client_phone,

@@ -652,6 +652,20 @@ function escapeHtml(value) {
         .replace(/"/g, '&quot;');
 }
 
+function bookingClientFileHref(props) {
+    if (!props) return '';
+    if (props.client_detail_url) return String(props.client_detail_url);
+    if (props.client_id_encoded) return '/clients/detail/' + encodeURIComponent(props.client_id_encoded);
+    return '';
+}
+
+function bookingClientNameHtml(props) {
+    const name = escapeHtml((props && props.client_name) || 'Client');
+    const href = bookingClientFileHref(props);
+    if (!href || !props || !props.client_name) return name;
+    return '<a href="' + escapeHtml(href) + '" target="_blank" rel="noopener" class="booking-calendar-link">' + name + '</a>';
+}
+
 const COURT_HEARING_API_BASE = @json(url('/clients/court-hearings'));
 const CLIENT_MATTERS_API_BASE = @json(url('/get-client-matters'));
 
@@ -820,6 +834,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         extendedProps: {
                             client_id: apt.client_id,
                             client_id_encoded: apt.client_id_encoded,
+                            client_detail_url: apt.client_detail_url || '',
                             client_name: apt.client_name,
                             client_email: apt.client_email,
                             client_phone: apt.client_phone,
@@ -898,9 +913,10 @@ document.addEventListener('DOMContentLoaded', function() {
             // For simplicity, we'll use the browser's Intl API which handles DST automatically
             const formattedDate = utcDate.toLocaleString('en-AU', {
                 timeZone: 'Australia/Melbourne',
-                year: 'numeric',
-                month: 'short',
+                weekday: 'short',
                 day: 'numeric',
+                month: 'short',
+                year: 'numeric',
                 hour: 'numeric',
                 minute: '2-digit',
                 hour12: true
@@ -917,12 +933,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             }
             
-            // Generate client profile URL if client_id exists
-            let clientNameDisplay = escapeHtml(props.client_name || 'Client');
-            if (props.client_id_encoded) {
-                const clientProfileUrl = `/clients/detail/${encodeURIComponent(props.client_id_encoded)}`;
-                clientNameDisplay = `<a href="${clientProfileUrl}" target="_blank">${clientNameDisplay}</a>`;
-            }
+            const clientNameDisplay = bookingClientNameHtml(props);
             
             // Format meeting type for display
             const meetingTypeDisplay = props.meeting_type 
@@ -990,38 +1001,35 @@ document.addEventListener('DOMContentLoaded', function() {
             })();
 
             const managementSection = canManage ? `
-                    <hr>
-                    <div class="row mb-3">
-                        <div class="col-12">
-                            <h6><i class="fa-solid fa-calendar-days"></i> Reschedule Date &amp; Time</h6>
-                            <div class="row g-2 align-items-end">
-                                <div class="col-md-4">
-                                    <label class="small mb-1" for="rescheduleDate-${slotKey}">Appointment Date</label>
-                                    <input type="date" class="form-control form-control-sm" id="rescheduleDate-${slotKey}"
-                                           value="${escapeHtml(melbourneDate)}"
-                                           data-original-date="${escapeHtml(melbourneDate)}"
-                                           onchange="validateWeekendDate(this, '${slotKey}')">
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="small mb-1" for="rescheduleTime-${slotKey}">Appointment Time</label>
-                                    <input type="time" class="form-control form-control-sm" id="rescheduleTime-${slotKey}"
-                                           value="${escapeHtml(melbourneTime)}"
-                                           data-original-time="${escapeHtml(melbourneTime)}">
-                                </div>
-                                <div class="col-md-4">
-                                    <button type="button" class="btn btn-sm btn-primary w-100" onclick="rescheduleAppointmentDateTime('${slotKey}', ${manageId}, '${props.meeting_type || 'in_person'}', '${props.preferred_language || 'English'}')">
-                                        <i class="fa-solid fa-floppy-disk"></i> Update Date &amp; Time
-                                    </button>
-                                </div>
+                    <section class="appt-detail-section appt-detail-section--actions">
+                        <h6 class="appt-detail-section__title"><i class="fa-solid fa-calendar-days"></i> Reschedule</h6>
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-4">
+                                <label class="form-label" for="rescheduleDate-${slotKey}">Appointment date</label>
+                                <input type="date" class="form-control" id="rescheduleDate-${slotKey}"
+                                       value="${escapeHtml(melbourneDate)}"
+                                       data-original-date="${escapeHtml(melbourneDate)}"
+                                       onchange="validateWeekendDate(this, '${slotKey}')">
                             </div>
-                            <small class="text-muted d-block mt-2"><i class="fa-solid fa-circle-info"></i> Changes will sync with the Bansal website if the appointment is linked.</small>
+                            <div class="col-md-4">
+                                <label class="form-label" for="rescheduleTime-${slotKey}">Appointment time</label>
+                                <input type="time" class="form-control" id="rescheduleTime-${slotKey}"
+                                       value="${escapeHtml(melbourneTime)}"
+                                       data-original-time="${escapeHtml(melbourneTime)}">
+                            </div>
+                            <div class="col-md-4">
+                                <button type="button" class="btn btn-primary w-100" onclick="rescheduleAppointmentDateTime('${slotKey}', ${manageId}, '${props.meeting_type || 'in_person'}', '${props.preferred_language || 'English'}')">
+                                    <i class="fa-solid fa-floppy-disk"></i> Update Date &amp; Time
+                                </button>
+                            </div>
                         </div>
-                    </div>
-                    <hr>
-                    <div class="row">
-                        <div class="col-md-6">
-                            <h6><i class="fa-solid fa-pen-to-square"></i> Change Status</h6>
-                            <div class="btn-group-vertical w-100" role="group">
+                        <div class="form-text"><i class="fa-solid fa-circle-info"></i> Changes sync with the public booking website when linked.</div>
+                    </section>
+                    <div class="row g-3 appt-detail-actions-row">
+                        <div class="col-md-6 d-flex">
+                            <section class="appt-detail-section appt-detail-section--actions h-100 w-100">
+                                <h6 class="appt-detail-section__title"><i class="fa-solid fa-pen-to-square"></i> Change status</h6>
+                                <div class="appt-action-buttons">
                                 <button type="button" class="btn btn-sm btn-outline-success" onclick="updateAppointmentStatus(${manageId}, 'confirmed', this)">
                                     <i class="fa-solid fa-check"></i> Mark as Confirmed
                                 </button>
@@ -1052,15 +1060,19 @@ document.addEventListener('DOMContentLoaded', function() {
                                     <i class="fa-solid fa-envelope"></i> Request Payment From Client
                                 </button>
                                 ` : ''}
-                            </div>
+                                </div>
+                            </section>
                         </div>
-                        <div class="col-md-6">
-                            <h6><i class="fa-solid fa-right-left"></i> Change Calendar Type</h6>
-                            <select class="form-select form-select-sm" id="consultantSelect-${slotKey}" data-stable-consultant-id="${escapeHtml(stableConsultantId)}" onchange="updateAppointmentConsultant(${manageId}, '${slotKey}', this.value)">
-                                <option value="">Select Consultant...</option>
-                                ${consultantOptions}
-                            </select>
-                            <small class="text-muted d-block mt-2"><i class="fa-solid fa-circle-info"></i> Changing consultant will move this appointment to the selected calendar type.</small>
+                        <div class="col-md-6 d-flex">
+                            <section class="appt-detail-section appt-detail-section--actions h-100 w-100">
+                                <h6 class="appt-detail-section__title"><i class="fa-solid fa-right-left"></i> Change calendar</h6>
+                                <label class="form-label" for="consultantSelect-${slotKey}">Consultant</label>
+                                <select class="form-select" id="consultantSelect-${slotKey}" data-stable-consultant-id="${escapeHtml(stableConsultantId)}" onchange="updateAppointmentConsultant(${manageId}, '${slotKey}', this.value)">
+                                    <option value="">Select consultant…</option>
+                                    ${consultantOptions}
+                                </select>
+                                <div class="form-text"><i class="fa-solid fa-circle-info"></i> Moves this appointment to the selected calendar.</div>
+                            </section>
                         </div>
                     </div>` : `
                     <div class="appt-detail-tip mt-3">
@@ -1077,32 +1089,46 @@ document.addEventListener('DOMContentLoaded', function() {
                     </select>`
                 : escapeHtml(meetingTypeDisplay);
 
+            const serviceLabel = formatCalendarDetail(props.service_type);
             const modalBody = `
-                <div class="appointment-details">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <p><strong>Client:</strong> ${clientNameDisplay}</p>
-                            <p><strong>Email:</strong> ${escapeHtml(props.client_email || '')}</p>
-                            <p><strong>Phone:</strong> ${escapeHtml(props.client_phone || '')}</p>
-                            <p><strong>Service:</strong> ${escapeHtml(props.service_type || '')}</p>
-                            <p><strong>Date &amp; Time:</strong> ${escapeHtml(formattedDate)}</p>
-                            <p><strong>Duration:</strong> ${escapeHtml(duration)} minutes</p>
+                <div class="appt-detail-view">
+                    <div class="appt-detail-hero appt-detail-hero--booking">
+                        <div class="appt-detail-hero__main">
+                            <div class="appt-detail-hero__client">${clientNameDisplay}</div>
+                            <div class="appt-detail-hero__when">
+                                <i class="fa-solid fa-clock"></i>
+                                ${escapeHtml(formattedDate)} · ${escapeHtml(duration)} min
+                            </div>
                         </div>
-                        <div class="col-md-6">
-                            <p><strong>Location:</strong> ${escapeHtml(locationLabel)}</p>
-                            <p><strong>Meeting Type:</strong> ${meetingTypeField}</p>
-                            <p><strong>Preferred Language:</strong> ${escapeHtml(languageLabel)}</p>
-                            <p><strong>Consultant:</strong> ${escapeHtml(props.consultant || 'Not Assigned')}</p>
-                            <p><strong>Status:</strong> <span class="appt-solid-badge appt-solid-badge--${escapeHtml(getStatusClass(statusKey))}" id="statusBadge">${escapeHtml(statusKey.toUpperCase())}</span></p>
-                            <p><strong>Payment:</strong> <span class="appt-solid-badge appt-solid-badge--${isPaid ? 'primary' : 'secondary'}" id="paymentBadge">${escapeHtml(String(paymentLabel))}</span></p>
-                            ${!isPaid && statusKey === 'awaiting_confirmation' ? `
-                            <p>
-                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="sendAppointmentConfirmationReminder(${manageId})">
-                                    <i class="fa-solid fa-envelope"></i> Reminder For Appointment Confirmation
-                                </button>
-                            </p>` : ''}
+                        <div class="appt-detail-hero__meta">
+                            ${renderApptStatusPill(statusKey, formatCalendarDetail(props.status_label) !== 'N/A' ? props.status_label : statusKey.toUpperCase(), 'statusBadge')}
+                            <span class="appt-status-pill appt-status-pill--payment appt-status-pill--${isPaid ? 'paid' : 'unpaid'}">${escapeHtml(paymentLabel)}</span>
                         </div>
                     </div>
+                    <div class="appt-detail-grid">
+                        ${renderApptDetailItem('fa-envelope', 'Email', escapeHtml(formatCalendarDetail(props.client_email)))}
+                        ${renderApptDetailItem('fa-phone', 'Phone', escapeHtml(formatCalendarDetail(props.client_phone)))}
+                        ${renderApptDetailItem('fa-briefcase', 'Service', escapeHtml(serviceLabel))}
+                        ${renderApptDetailItem('fa-location-dot', 'Location', escapeHtml(locationLabel))}
+                        ${canManage
+                            ? `<div class="appt-detail-item">
+                                <div class="appt-detail-item__icon"><i class="fa-solid fa-video"></i></div>
+                                <div class="appt-detail-item__content">
+                                    <span class="appt-detail-item__label">Meeting type</span>
+                                    <div class="appt-detail-item__value">${meetingTypeField}</div>
+                                </div>
+                            </div>`
+                            : renderApptDetailItem('fa-video', 'Meeting type', escapeHtml(meetingTypeDisplay))}
+                        ${renderApptDetailItem('fa-language', 'Language', escapeHtml(languageLabel))}
+                        ${renderApptDetailItem('fa-user-tie', 'Consultant', escapeHtml(formatCalendarDetail(props.consultant)))}
+                        ${isPaid ? renderApptDetailItem('fa-dollar-sign', 'Amount', '$' + (finalAmount ? finalAmount.toFixed(2) : '0.00')) : ''}
+                    </div>
+                    ${!isPaid && statusKey === 'awaiting_confirmation' ? `
+                    <div class="mb-3">
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="sendAppointmentConfirmationReminder(${manageId})">
+                            <i class="fa-solid fa-envelope"></i> Reminder For Appointment Confirmation
+                        </button>
+                    </div>` : ''}
                     ${managementSection}
                 </div>
             `;
@@ -1110,7 +1136,7 @@ document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('eventModalBody').innerHTML = modalBody;
             setEventModalHeader({
                 title: 'Appointment Details',
-                subtitle: '',
+                subtitle: serviceLabel !== 'N/A' ? serviceLabel : (props.client_name || ''),
                 variant: 'booking',
                 iconHtml: '<i class="fa-solid fa-calendar-check"></i>',
                 iconBg: '#1e3d60',
@@ -1118,7 +1144,7 @@ document.addEventListener('DOMContentLoaded', function() {
             });
             const vfd = document.getElementById('viewFullDetails');
             setEventModalCourtHearingFooter('hidden');
-            vfd.textContent = 'View Full Details';
+            vfd.innerHTML = '<i class="fa-solid fa-arrow-up-right-from-square"></i> View Full Details';
             if (canManage) {
                 vfd.classList.remove('d-none');
                 vfd.href = BOOKING_WEB_BASE + '/appointments/' + manageId;
@@ -5231,7 +5257,7 @@ document.addEventListener('DOMContentLoaded', function() {
 }
 
 #eventModal.event-modal--booking .appointment-detail-modal__icon {
-    display: none;
+    display: inline-flex;
 }
 
 #eventModal.event-modal--booking .modal-title {
