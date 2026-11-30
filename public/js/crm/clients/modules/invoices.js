@@ -47,7 +47,7 @@
                 try {
                     var obj = response;
                     if (typeof response === 'string') {
-                        obj = $.parseJSON(response);
+                        obj = JSON.parse(response);
                     }
                     if (!obj || typeof obj !== 'object') {
                         throw new Error('Invalid response structure');
@@ -184,7 +184,7 @@
     }
 
     function parseOneInvoiceDate(part, fallbackYear) {
-        part = $.trim(part || '');
+        part = String((part || '') ?? '').trim();
         if (!part) {
             return null;
         }
@@ -221,7 +221,7 @@
     }
 
     function parseInvoiceWorkDates(value) {
-        var raw = $.trim(value || '');
+        var raw = String((value || '') ?? '').trim();
         if (!raw) {
             return { mode: 'single', dates: [] };
         }
@@ -316,7 +316,7 @@
             return;
         }
         mode = mode === 'range' ? 'range' : 'single';
-        var existing = $.trim($input.val() || '');
+        var existing = String(($input.val() || '') ?? '').trim();
         var el = $input.get(0);
         var $row = $input.closest('tr');
         destroyInvoiceDatePicker(el);
@@ -451,9 +451,9 @@
     }
 
     function invoiceLineHasAmountInputs($row) {
-        var hoursRaw = $.trim($row.find('.invoice-hours, input[name="hours[]"]').first().val() || '');
-        var rateRaw = $.trim($row.find('.invoice-rate-ex-gst, input[name="rate_ex_gst[]"]').first().val() || '');
-        var amountRaw = $.trim($row.find('.invoice-amount-ex-gst, input[name="amount_ex_gst[]"]').first().val() || '');
+        var hoursRaw = String(($row.find('.invoice-hours, input[name="hours[]"]').first().val() || '') ?? '').trim();
+        var rateRaw = String(($row.find('.invoice-rate-ex-gst, input[name="rate_ex_gst[]"]').first().val() || '') ?? '').trim();
+        var amountRaw = String(($row.find('.invoice-amount-ex-gst, input[name="amount_ex_gst[]"]').first().val() || '') ?? '').trim();
         if (invoiceRowIsDiscount($row)) {
             return amountRaw !== '';
         }
@@ -571,13 +571,13 @@
         if (!$row || !$row.length || !$row.closest('.productitem_invoice').length) {
             return false;
         }
-        if ($.trim($row.find('input[name="id[]"]').val())) {
+        if (String(($row.find('input[name="id[]"]').val()) ?? '').trim()) {
             return false;
         }
-        if ($.trim($row.find('textarea[name="description[]"], input[name="description[]"]').val())) {
+        if (String(($row.find('textarea[name="description[]"], input[name="description[]"]').val()) ?? '').trim()) {
             return false;
         }
-        if ($.trim($row.find('select[name="payment_type[]"]').val())) {
+        if (String(($row.find('select[name="payment_type[]"]').val()) ?? '').trim()) {
             return false;
         }
         return !invoiceLineHasAmountInputs($row);
@@ -600,9 +600,9 @@
         var $rateInput = $row.find('.invoice-rate-ex-gst, input[name="rate_ex_gst[]"]').first();
         var $amount = $row.find('.invoice-amount-ex-gst, input[name="amount_ex_gst[]"]').first();
         var $gst = $row.find('.invoice-line-gst, input[name="line_gst[]"]').first();
-        var hoursRaw = $.trim($hoursInput.val() || '');
-        var rateRaw = $.trim($rateInput.val() || '');
-        var amountRaw = $.trim($amount.val() || '');
+        var hoursRaw = String(($hoursInput.val() || '') ?? '').trim();
+        var rateRaw = String(($rateInput.val() || '') ?? '').trim();
+        var amountRaw = String(($amount.val() || '') ?? '').trim();
         var hours = invoiceMoney(hoursRaw);
         var rate = invoiceMoney(rateRaw);
         var amountEx = invoiceMoney(amountRaw);
@@ -637,7 +637,7 @@
 
         if (basis === 'hourly' && invoiceRowIsDiscount($row)) {
             amountEx = invoiceMoney(amountRaw);
-            var discountGstRaw = $.trim($gst.val() || '');
+            var discountGstRaw = String(($gst.val() || '') ?? '').trim();
             var discountGstValue = invoiceMoney(discountGstRaw);
             if (!invoiceRowIncludesGst($row)) {
                 $gst.val('0.00');
@@ -673,7 +673,7 @@
             $amount.val(amountEx.toFixed(2));
         }
 
-        var gstRaw = $.trim($gst.val() || '');
+        var gstRaw = String(($gst.val() || '') ?? '').trim();
         var gstValue = invoiceMoney(gstRaw);
         // Recompute GST when blank, or stuck at 0 while the line has a positive amount.
         if (!invoiceRowIncludesGst($row)) {
@@ -731,7 +731,7 @@
             var sign = invoiceRowPaymentSign($row);
             if ($row.find('.invoice-amount-ex-gst').length) {
                 // Always refresh amount from hours×rate; only keep GST when it looks manually set.
-                var existingGst = $.trim($row.find('.invoice-line-gst').val() || '');
+                var existingGst = String(($row.find('.invoice-line-gst').val() || '') ?? '').trim();
                 var manualGst = $row.data('invoice-gst-manual') === 1
                     || $row.attr('data-invoice-gst-manual') === '1';
                 recalcInvoiceTimesheetRow($row, {
@@ -793,7 +793,7 @@
         $row.find('[name="description[]"]').val(line.description || '');
         var feeEarner = line.fee_earner || line.feeEarner || null;
         var feeLabel = feeEarner
-            ? $.trim((feeEarner.first_name || '') + ' ' + (feeEarner.last_name || ''))
+            ? String(((feeEarner.first_name || '') + ' ' + (feeEarner.last_name || '')) ?? '').trim()
             : '';
         setInvoiceSelectValue($row.find('select[name="fee_earner_id[]"]'), line.fee_earner_id, feeLabel);
         setInvoiceSelectValue($row.find('select[name="fee_earner_role[]"]'), line.fee_earner_role);
@@ -1005,9 +1005,9 @@
             $row.find('.invoice-billing-basis').val(mode);
             syncInvoiceLineAmountReadonly($row);
             if (mode === 'hourly') {
-                var hoursRaw = $.trim($row.find('.invoice-hours').val() || '');
-                var rateRaw = $.trim($row.find('.invoice-rate-ex-gst').val() || '');
-                var amountRaw = $.trim($row.find('.invoice-amount-ex-gst').val() || '');
+                var hoursRaw = String(($row.find('.invoice-hours').val() || '') ?? '').trim();
+                var rateRaw = String(($row.find('.invoice-rate-ex-gst').val() || '') ?? '').trim();
+                var amountRaw = String(($row.find('.invoice-amount-ex-gst').val() || '') ?? '').trim();
                 var hoursNum = invoiceMoney(hoursRaw);
                 var rateNum = invoiceMoney(rateRaw);
                 var amountNum = invoiceMoney(amountRaw);

@@ -379,7 +379,7 @@ function customValidate(formName, savetype = '')
 					
 					if(for_class.indexOf('multiselect_subject') != -1)
 						{
-							var value = $.trim($(this).val());
+							var value = String(($(this).val()) ?? '').trim();
 							if (value.length === 0)
 								{
 									i++;
@@ -421,13 +421,13 @@ function customValidate(formName, savetype = '')
 												pendingAttach = ($attField.data('files') || []).length;
 											}
 										}
-										rawVal = ($.trim(noteText) || hasPastedOrEmbeddedImage || pendingAttach > 0) ? '1' : '';
+										rawVal = (String((noteText) ?? '').trim() || hasPastedOrEmbeddedImage || pendingAttach > 0) ? '1' : '';
 									} else {
 										rawVal = editor.getContent({ format: 'text' }) || '';
 									}
 								}
 							}
-							var trimVal = $.trim(typeof rawVal === 'string' ? rawVal : (Array.isArray(rawVal) ? (rawVal[0] || '') : (rawVal || '')));
+							var trimVal = String((typeof rawVal === 'string' ? rawVal : (Array.isArray(rawVal) ? (rawVal[0] || '') : (rawVal || ''))) ?? '').trim();
 							if (formName === 'change_matter_assignee' && (i + j) < 3) {
 							}
 							if( !trimVal )
@@ -450,7 +450,7 @@ function customValidate(formName, savetype = '')
 				{
 					if($.inArray("email", splitDataValidation) !== -1) //for email
 						{
-							if(!validateEmail($.trim($(this).val())))
+							if(!validateEmail(String(($(this).val()) ?? '').trim()))
 								{
 									i++;
 									$(this).after(errorDisplay(emailError));
@@ -464,7 +464,7 @@ function customValidate(formName, savetype = '')
 							var breakMin = forMin.split('-');
 							var digit = breakMin[1];
 
-							var value = $.trim($(this).val()).length;
+							var value = String(($(this).val()) ?? '').trim().length;
 							if(value < digit)
 								{
 									i++;
@@ -478,7 +478,7 @@ function customValidate(formName, savetype = '')
 							var breakMax = forMax.split('-');
 							var digit = breakMax[1];
 
-							var value = $.trim($(this).val()).length;
+							var value = String(($(this).val()) ?? '').trim().length;
 							if(value > digit)
 								{
 									i++;
@@ -492,7 +492,7 @@ function customValidate(formName, savetype = '')
 							var breakEqual = forEqual.split('-');
 							var digit = breakEqual[1];
 
-							var value = ($.trim($(this).val()).replace(/[^a-z0-9\s]/gi, '').replace(/[_\s]/g, '-')).length;
+							var value = (String(($(this).val()) ?? '').trim().replace(/[^a-z0-9\s]/gi, '').replace(/[_\s]/g, '-')).length;
 							if(value != digit)
 								{
 									i++;
@@ -543,7 +543,7 @@ function customValidate(formName, savetype = '')
 							success: function(response){
 								$('#preloader').hide();
 								$('#preloader div').hide();
-								var obj = $.parseJSON(response);
+								var obj = JSON.parse(response);
 								if(obj.success){
 									window.location = redirecturl;
 								}else{
@@ -567,7 +567,7 @@ function customValidate(formName, savetype = '')
 							success: function(response){
 								$('#preloader').hide();
 								$('#preloader div').hide();
-								var obj = $.parseJSON(response);
+								var obj = JSON.parse(response);
 								if(obj.success){
 									window.location = redirecturl;
 								}else{
@@ -628,7 +628,7 @@ function customValidate(formName, savetype = '')
 							data: fd,
 							success: function(response){
 									$('.popuploader').hide();
-								var obj = $.parseJSON(response);
+								var obj = JSON.parse(response);
 								if(obj.status){
 									$('#create_matternote').modal('hide');
 									refreshMatterLogsAccordion(noteid);
@@ -652,7 +652,7 @@ function customValidate(formName, savetype = '')
 							data: fd,
 							success: function(response){
 								$('.popuploader').hide();
-								var obj = $.parseJSON(response);
+								var obj = JSON.parse(response);
 
 								if(obj.status){
 									$('#create_note').modal('hide');
@@ -685,7 +685,7 @@ function customValidate(formName, savetype = '')
 							data: fd,
 							success: function(response){
 								$('.popuploader').hide();
-								var obj = $.parseJSON(response);
+								var obj = JSON.parse(response);
 
 								if(obj.status){
 									$('#add_clientcontact').modal('hide');
@@ -720,7 +720,7 @@ function customValidate(formName, savetype = '')
 							data: fd,
 							success: function(response){
 								$('.popuploader').hide();
-								var obj = $.parseJSON(response);
+								var obj = JSON.parse(response);
 
 								if(obj.status){
 									$('#add_clientbranch').modal('hide');
@@ -757,7 +757,7 @@ function customValidate(formName, savetype = '')
 							//datatype:'json',
 							success: function(response){
 								$('.popuploader').hide();
-								var obj = typeof response === 'string' ? $.parseJSON(response) : response;
+								var obj = typeof response === 'string' ? JSON.parse(response) : response;
 								$('#openmigrationdocsmodal').modal('hide');
 								if(obj.status){ //alert('folder_name=='+folder_name);
 									$('.custom-error-msg').html('<span class="alert alert-success">'+obj.message+'</span>');
@@ -795,7 +795,7 @@ function customValidate(formName, savetype = '')
 							success: function(response){
 								$('.popuploader').hide();
 								try {
-									var obj = typeof response === 'string' ? $.parseJSON(response) : response;
+									var obj = typeof response === 'string' ? JSON.parse(response) : response;
 									$('#openeducationdocsmodal').modal('hide');
 									if(obj.status){
 										$('.custom-error-msg').html('<span class="alert alert-success">'+obj.message+'</span>');
@@ -1152,7 +1152,7 @@ function customValidate(formName, savetype = '')
 
                                         $(".productitemList_invoice tr").each(function () {
                                             let $row = $(this);
-                                            let rowInvoiceNo = $.trim($row.find("td:first").clone().children().remove().end().text());
+                                            let rowInvoiceNo = String(($row.find("td:first").clone().children().remove().end().text()) ?? '').trim();
                                             if (rowInvoiceNo === invoiceNo) {
                                                 // Update Amount
                                                 $row.find("td.currency").html(`$ ${invoiceBalance}`);
@@ -1232,7 +1232,7 @@ function customValidate(formName, savetype = '')
 								let obj = response;
 								if (typeof response === 'string') {
 									try {
-										obj = $.parseJSON(response);
+										obj = JSON.parse(response);
 									} catch (error) {
 										console.error('Unable to parse invoice response', response, error);
 										crmToast('Unexpected server response. Please try again.', 'error');
@@ -1573,7 +1573,7 @@ function customValidate(formName, savetype = '')
                                     data: fd,
                                     success: function(response) {
                                         $('.popuploader').hide();
-                                        var obj = response; // Remove $.parseJSON(response)
+                                        var obj = response;
                                         $('#createreceiptmodal').modal('hide');
                                         localStorage.setItem('activeTab', 'accounts');
                                         location.reload();
@@ -1641,7 +1641,7 @@ function customValidate(formName, savetype = '')
 
                                                 $(".productitemList_invoice tr").each(function() {
                                                     let $row = $(this);
-                                                    let rowInvoiceNo = $.trim($row.find("td:first").clone().children().remove().end().text());
+                                                    let rowInvoiceNo = String(($row.find("td:first").clone().children().remove().end().text()) ?? '').trim();
                                                     if (rowInvoiceNo === invoiceNo) {
                                                         $row.find("td.currency").html(`$ ${invoiceBalance}`);
                                                         $row.find("td:last").html(
@@ -1682,7 +1682,7 @@ function customValidate(formName, savetype = '')
 							data: fd,
 							success: function(response){
 								$('.popuploader').hide();
-								var obj = $.parseJSON(response);
+								var obj = JSON.parse(response);
 								$('#createadjustinvoicereceiptmodal').modal('hide');
                                 location.reload();
 								if(obj.status)
@@ -1761,7 +1761,7 @@ function customValidate(formName, savetype = '')
 							data: fd,
 							success: function(response){
 								$('.popuploader').hide();
-								var obj = $.parseJSON(response);
+								var obj = JSON.parse(response);
 								$('#createjournalreceiptmodal').modal('hide');
 								if(obj.status){
 									if(obj.requestData){
@@ -1804,7 +1804,7 @@ function customValidate(formName, savetype = '')
 							data: fd,
 							success: function(response){
 								$('.popuploader').hide();
-								var obj = $.parseJSON(response);
+								var obj = JSON.parse(response);
 								$('#opentaskmodal').modal('hide');
 								if(obj.status){
 									$('#create_note').modal('hide');
@@ -1872,7 +1872,7 @@ function customValidate(formName, savetype = '')
                                     // Fallback: if response is a string, parse it
                                     if (typeof response === 'string') {
                                         try {
-                                            obj = $.parseJSON(response);
+                                            obj = JSON.parse(response);
                                         } catch (e) {
                                             console.error('JSON parse error:', e);
                                             console.error('Response:', response);
@@ -1936,7 +1936,7 @@ function customValidate(formName, savetype = '')
 							data: fd,
 							success: function(response){
 								$('.popuploader').hide();
-								var obj = $.parseJSON(response);
+								var obj = JSON.parse(response);
 
 								if(obj.status){
 									$('#matteremailmodal').modal('hide');
@@ -2054,7 +2054,7 @@ function customValidate(formName, savetype = '')
 					{
 						$("form[name=submit-review] :input[data-max]").each(function(){
 							var data_max  = $(this).attr('data-max');
-							var value = $.trim($(this).val());
+							var value = String(($(this).val()) ?? '').trim();
 							if(parseInt(value) > parseInt(data_max))
 								{
 									$(this).after(errorDisplay(maxError + data_max));
@@ -2080,7 +2080,7 @@ function customValidate(formName, savetype = '')
 							data: fd,
 							success: function(response){
 								$('#inbox_assignemail_modal').modal('hide');
-								var obj = $.parseJSON(response);
+								var obj = JSON.parse(response);
                                 if(obj.status){
                                     $('.custom-error-msg').html('<span class="alert alert-success">'+obj.message+'</span>');
 								} else {
@@ -2101,7 +2101,7 @@ function customValidate(formName, savetype = '')
 							data: fd,
 							success: function(response){
 								$('#sent_assignemail_modal').modal('hide');
-								var obj = $.parseJSON(response);
+								var obj = JSON.parse(response);
                                 if(obj.status){
                                     $('.custom-error-msg').html('<span class="alert alert-success">'+obj.message+'</span>');
 								} else {
@@ -2125,7 +2125,7 @@ function customValidate(formName, savetype = '')
                                 $('.popuploader').hide();
 								$('#inbox_reassignemail_modal').modal('hide');
                                 location.reload();
-								var obj = $.parseJSON(response);
+								var obj = JSON.parse(response);
                                 if(obj.status){
                                     $('.custom-error-msg').html('<span class="alert alert-success">'+obj.message+'</span>');
 								} else {
@@ -2148,7 +2148,7 @@ function customValidate(formName, savetype = '')
                                 $('.popuploader').hide();
 								$('#sent_reassignemail_modal').modal('hide');
                                 location.reload();
-								var obj = $.parseJSON(response);
+								var obj = JSON.parse(response);
                                 if(obj.status){
                                     $('.custom-error-msg').html('<span class="alert alert-success">'+obj.message+'</span>');
 								} else {
@@ -2283,7 +2283,7 @@ function customValidate(formName, savetype = '')
 							success: function(response){
 								$('.popuploader').hide();
 								// Handle both JSON string and object responses
-								var obj = typeof response === 'string' ? $.parseJSON(response) : response;
+								var obj = typeof response === 'string' ? JSON.parse(response) : response;
 								
 								if(obj.status || (response.success !== undefined && response.success)){
 									$('#emailmodal').modal('hide');
@@ -2530,7 +2530,7 @@ function customInvoiceValidate(formName, savetype)
 					var for_class = $(this).attr('class');
 					if(for_class.indexOf('multiselect_subject') != -1)
 						{
-							var value = $.trim($(this).val());
+							var value = String(($(this).val()) ?? '').trim();
 							if (value.length === 0)
 								{
 									i++;
@@ -2540,7 +2540,7 @@ function customInvoiceValidate(formName, savetype)
 						}
 					else
 						{
-							if( !$.trim($(this).val()) )
+							if( !String(($(this).val()) ?? '').trim() )
 								{
 									i++;
 									j++;
@@ -2552,7 +2552,7 @@ function customInvoiceValidate(formName, savetype)
 				{
 					if($.inArray("email", splitDataValidation) !== -1) //for email
 						{
-							if(!validateEmail($.trim($(this).val())))
+							if(!validateEmail(String(($(this).val()) ?? '').trim()))
 								{
 									i++;
 									$(this).after(errorDisplay(emailError));
@@ -2566,7 +2566,7 @@ function customInvoiceValidate(formName, savetype)
 							var breakMin = forMin.split('-');
 							var digit = breakMin[1];
 
-							var value = $.trim($(this).val()).length;
+							var value = String(($(this).val()) ?? '').trim().length;
 							if(value < digit)
 								{
 									i++;
@@ -2580,7 +2580,7 @@ function customInvoiceValidate(formName, savetype)
 							var breakMax = forMax.split('-');
 							var digit = breakMax[1];
 
-							var value = $.trim($(this).val()).length;
+							var value = String(($(this).val()) ?? '').trim().length;
 							if(value > digit)
 								{
 									i++;
@@ -2594,7 +2594,7 @@ function customInvoiceValidate(formName, savetype)
 							var breakEqual = forEqual.split('-');
 							var digit = breakEqual[1];
 
-							var value = ($.trim($(this).val()).replace(/[^a-z0-9\s]/gi, '').replace(/[_\s]/g, '-')).length;
+							var value = (String(($(this).val()) ?? '').trim().replace(/[^a-z0-9\s]/gi, '').replace(/[_\s]/g, '-')).length;
 							if(value != digit)
 								{
 									i++;
@@ -2631,7 +2631,7 @@ function customInvoiceValidate(formName, savetype)
 							success: function(response){
 								$('#preloader').hide();
 								$('#preloader div').hide();
-								var obj = $.parseJSON(response);
+								var obj = JSON.parse(response);
 								if(obj.success){
 									window.location = redirecturl;
 								}else{

@@ -23,7 +23,7 @@
 					url:site_url+'/declined_action',
 					data:{'id': id, 'table' : table},
 					success:function(resp) {
-						var obj = $.parseJSON(resp);
+						var obj = JSON.parse(resp);
 						if(obj.status == 1) {
 							var html = successMessage(obj.message);
 								$(".custom-error-msg").html(html);
@@ -64,7 +64,7 @@
 					url:site_url+'/approved_action',
 					data:{'id': id, 'table' : table},
 					success:function(resp) {
-						var obj = $.parseJSON(resp);
+						var obj = JSON.parse(resp);
 						if(obj.status == 1) {
 							var html = successMessage(obj.message);
 								$(".custom-error-msg").html(html);
@@ -107,7 +107,7 @@
 					url:site_url+'/process_action',
 					data:{'id': id, 'table' : table},
 					success:function(resp) {
-						var obj = $.parseJSON(resp);
+						var obj = JSON.parse(resp);
 						if(obj.status == 1) {
 								var html = successMessage(obj.message);
 								$(".custom-error-msg").html(html);
@@ -151,7 +151,7 @@
 					url:site_url+'/archive_action',
 					data:{'id': id, 'table' : table},
 					success:function(resp) {
-						var obj = $.parseJSON(resp);
+						var obj = JSON.parse(resp);
 						if(obj.status == 1) {
 							$("#quid_"+id+' .statusupdate').html(obj.astatus);
 							//show success msg 
@@ -195,7 +195,7 @@
 					data:{'id': id, 'table' : table},
 					success:function(resp) {
 						$('.popuploader').hide();
-						var obj = $.parseJSON(resp);
+						var obj = JSON.parse(resp);
 						if(obj.status == 1) {
 							$("#id_"+id).remove();
 							$("#quid_"+id).remove();
@@ -253,7 +253,7 @@
 					data:{'id': id, 'table' : table, 'col' : col},
 					success:function(resp) {
 						$('.popuploader').hide();
-						var obj = $.parseJSON(resp);
+						var obj = JSON.parse(resp);
 						if(obj.status == 1) {
 							$("#id_"+id).remove();
 							
@@ -283,10 +283,10 @@
 
 	$('.change-status').on('change', function (event, state) {
 		
-		var id = $.trim($(this).attr('data-id'));
-		var current_status = $.trim($(this).attr('data-status'));
-		var table = $.trim($(this).attr('data-table'));
-		var col = $.trim($(this).attr('data-col'));
+		var id = String(($(this).attr('data-id')) ?? '').trim();
+		var current_status = String(($(this).attr('data-status')) ?? '').trim();
+		var table = String(($(this).attr('data-table')) ?? '').trim();
+		var col = String(($(this).attr('data-col')) ?? '').trim();
 		
 		if(id != "" && current_status != "" && table != ""){
 			updateStatus(id, current_status, table, col);
@@ -302,7 +302,7 @@
 			url:site_url+'/update_action',
 			data:{'id': id, 'current_status' : current_status, 'table': table, 'colname':col},
 			success:function(resp) {
-				var obj = $.parseJSON(resp);
+				var obj = JSON.parse(resp);
 				if(obj.status == 1) {
 					//show success msg 
 						var html = successMessage(obj.message);

@@ -759,7 +759,7 @@
         }
         if (!$row.length && reference) {
             $row = $scope.find('.reference-dropdown-trigger').filter(function() {
-                return $.trim($(this).text()).indexOf(reference) !== -1;
+                return String(($(this).text()) ?? '').trim().indexOf(reference) !== -1;
             }).closest('tr');
         }
         return $row.first();

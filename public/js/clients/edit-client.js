@@ -1436,11 +1436,11 @@ window.saveAddressInfo = function() {
     let hasAtLeastOneValidAddress = false;
     
     const $entry = $addressEntries;
-    const addressLine1 = $.trim($entry.find('input[name="address_line_1[]"]').val() || '');
-    const suburb = $.trim($entry.find('input[name="suburb[]"]').val() || '');
-    const state = $.trim($entry.find('input[name="state[]"]').val() || '');
-    const zip = $.trim($entry.find('input[name="zip[]"]').val() || '');
-    const country = $.trim($entry.find('input[name="country[]"]').val() || '');
+    const addressLine1 = String(($entry.find('input[name="address_line_1[]"]').val() || '') ?? '').trim();
+    const suburb = String(($entry.find('input[name="suburb[]"]').val() || '') ?? '').trim();
+    const state = String(($entry.find('input[name="state[]"]').val() || '') ?? '').trim();
+    const zip = String(($entry.find('input[name="zip[]"]').val() || '') ?? '').trim();
+    const country = String(($entry.find('input[name="country[]"]').val() || '') ?? '').trim();
 
     const hasAnyData = addressLine1 || suburb || state || zip || country;
 

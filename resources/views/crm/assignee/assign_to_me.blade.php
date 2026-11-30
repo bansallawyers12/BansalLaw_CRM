@@ -516,7 +516,7 @@
                 data: {id:row_id },
                 success: function(response){
                     //console.log(response);
-                    var obj = $.parseJSON(response);
+                    var obj = JSON.parse(response);
                     location.reload();
                 }
 			});
@@ -630,7 +630,7 @@
 					data: {note_type:'follow_up',description:$('#assignnote').val(),client_id:$('#assign_client_id').val(),followup_datetime:$('#popoverdatetime').val(),assignee_name:$('#rem_cat :selected').text(),rem_cat:$('#rem_cat option:selected').val(),task_group:$('#task_group option:selected').val()},
 					success: function(response){
 						$('.popuploader').hide();
-						var obj = $.parseJSON(response);
+						var obj = JSON.parse(response);
 						if(obj.success){
 							$("[data-role=popover]").each(function(){
 									(($(this).popover('hide').data('bs.popover')||{}).inState||{}).click = false  // fix for BS 3.3.6
@@ -659,7 +659,7 @@
 			type:'GET',
 			data:{id: appliid,assinee: assinee},
 			success: function(response){
-				var obj = typeof response === 'object' ? response : $.parseJSON(response);
+				var obj = typeof response === 'object' ? response : JSON.parse(response);
 				if(obj.status){
 				    crmAlert(obj.message);
 				    location.reload();

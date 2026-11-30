@@ -1859,7 +1859,7 @@
                     type:'POST',
                     data:{id: appliid,waitcountdata: $('#waitcountdata').val()},
                     success: function(response){
-                        var obj = $.parseJSON(response);
+                        var obj = JSON.parse(response);
                         if(obj.status){
                             $.ajax({
                                 url: site_url+'/get-checkin-detail',
@@ -1888,7 +1888,7 @@
                     type:'POST',
                     data:{id: appliid,attendcountdata: $('#attendcountdata').val()},
                     success: function(response){
-                        var obj = $.parseJSON(response);
+                        var obj = JSON.parse(response);
                         if(obj.status){
                             $('.popuploader').hide();
                             $('#checkindetailmodal').modal('hide');

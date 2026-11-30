@@ -466,8 +466,8 @@ $(function () {
 	$('#emailmodal').on('shown.bs.modal', refreshLeadComposeAttachments);
 
 $(document).delegate('.opennotepopup', 'click', function(){
-		var notename = $.trim($(this).attr('data-notename'));
-		var notetype = $.trim($(this).attr('data-notetype'));
+		var notename = String(($(this).attr('data-notename')) ?? '').trim();
+		var notetype = String(($(this).attr('data-notetype')) ?? '').trim();
 		var taskGroup = notetype
 			? (notetype.charAt(0).toUpperCase() + notetype.slice(1).toLowerCase())
 			: (notename || 'Others');

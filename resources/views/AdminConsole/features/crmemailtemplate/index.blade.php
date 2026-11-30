@@ -546,7 +546,7 @@ jQuery(document).ready(function($) {
 				'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
 			},
 			success: function(resp) {
-				var obj = typeof resp === 'object' ? resp : $.parseJSON(resp);
+				var obj = typeof resp === 'object' ? resp : JSON.parse(resp);
 				if (obj.status == 1) {
 					$('#id_' + pendingDeleteTemplateId).remove();
 					ensureEmptyStateIfNeeded();

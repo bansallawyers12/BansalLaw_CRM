@@ -499,7 +499,7 @@
                 $subj.val(window.ensureSubjectHasComposeReference(subjectBase));
             } else if (typeof window.prefillComposeSubjectWithReference === 'function') {
                 window.prefillComposeSubjectWithReference(true);
-                var existing = $.trim($subj.val() || '');
+                var existing = String(($subj.val() || '') ?? '').trim();
                 if (existing && existing.toLowerCase().indexOf('billing invoice') === -1) {
                     $subj.val(existing + ' — Billing invoice');
                 } else if (!existing) {
@@ -726,17 +726,17 @@
             var cls = $item.attr('class') || '';
             var typeMatch = cls.match(/\bactivity-type-([a-z0-9_]+)/i);
             var activityType = typeMatch ? typeMatch[1] : 'activity';
-            var subject = $.trim($item.find('.feed-item-summary-text').first().text()
+            var subject = String(($item.find('.feed-item-summary-text').first().text()
                 || $item.find('.feed-content strong').first().text()
-                || '');
+                || '') ?? '').trim();
             if (!subject) {
                 return;
             }
 
-            var meta = $.trim($item.find('.feed-item-summary-meta').first().text() || '');
+            var meta = String(($item.find('.feed-item-summary-meta').first().text() || '') ?? '').trim();
             var dateText = '';
             if (meta.indexOf('·') !== -1) {
-                dateText = $.trim(meta.split('·').pop());
+                dateText = String((meta.split('·').pop()) ?? '').trim();
             }
             var ymd = $item.attr('data-created-at') || '';
             var idAttr = $item.attr('id') || '';
@@ -888,7 +888,7 @@
             }
             var qty = parseFloat($tr.find('.billing-fee-qty').val());
             var rate = parseFloat($tr.find('.billing-fee-rate').attr('data-rate'));
-            var amountText = $.trim($tr.find('.billing-fee-amount').text() || '').replace(/[^0-9.-]/g, '');
+            var amountText = String(($tr.find('.billing-fee-amount').text() || '') ?? '').trim().replace(/[^0-9.-]/g, '');
             var amountFromText = parseFloat(amountText);
             var amount = 0;
             if (isFinite(qty) && qty > 0 && isFinite(rate) && rate > 0) {
@@ -900,8 +900,8 @@
             }
             lines.push({ amount_incl_gst: amount });
             detailLines.push({
-                date: $.trim($tr.find('.billing-fee-date').text() || ''),
-                description: $.trim($tr.find('.billing-fee-desc').attr('title') || $tr.find('.billing-fee-desc').text() || ''),
+                date: String(($tr.find('.billing-fee-date').text() || '') ?? '').trim(),
+                description: String(($tr.find('.billing-fee-desc').attr('title') || $tr.find('.billing-fee-desc').text() || '') ?? '').trim(),
                 amount_incl_gst: amount
             });
             selectedLines += 1;
@@ -944,7 +944,7 @@
             var netVal = $tr.find('.billing-disb-net').val();
             var gstVal = $tr.find('.billing-disb-gst').val();
             var inclVal = $tr.find('.billing-disb-incl').val();
-            var desc = $.trim($tr.find('.billing-disb-desc').val() || '');
+            var desc = String(($tr.find('.billing-disb-desc').val() || '') ?? '').trim();
             var net = netVal === '' ? null : parseFloat(netVal);
             var gst = gstVal === '' ? null : parseFloat(gstVal);
             var incl = inclVal === '' ? null : parseFloat(inclVal);

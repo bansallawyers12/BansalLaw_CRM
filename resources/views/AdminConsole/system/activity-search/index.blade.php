@@ -407,7 +407,7 @@ $(document).ready(function() {
                     return response.json();
                 })
                 .then(function (data) {
-                    callback($.isArray(data) ? data : []);
+                    callback(Array.isArray(data) ? data : []);
                 })
                 .catch(function () {
                     callback();

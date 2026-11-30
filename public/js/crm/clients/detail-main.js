@@ -2213,7 +2213,7 @@ success: function(response) {
         }
 
         function invoiceRowDateFromFirst($tbody, fieldName) {
-            var val = $.trim($tbody.find('tr').first().find('input[name="' + fieldName + '"]').val());
+            var val = String(($tbody.find('tr').first().find('input[name="' + fieldName + '"]').val()) ?? '').trim();
             return val || invoiceDateTodayStr();
         }
 
@@ -2242,7 +2242,7 @@ success: function(response) {
             var $existingRows = $tbody.children('tr.clonedrow_invoice, tr.product_field_clone_invoice');
             var invoiceDate = invoiceRowDateFromFirst($tbody, 'trans_date[]');
             var recordedDate = invoiceRowDateFromFirst($tbody, 'entry_date[]');
-            var gstIncluded = $.trim($tbody.find('tr').first().find('.invoice-gst-included').val() || 'Yes');
+            var gstIncluded = String(($tbody.find('tr').first().find('.invoice-gst-included').val() || 'Yes') ?? '').trim();
 
             if (typeof window.captureInvoiceLineRowTemplate === 'function') {
                 window.captureInvoiceLineRowTemplate(!$existingRows.length);
@@ -2316,22 +2316,22 @@ success: function(response) {
 
 
         function invoiceRowHasFilledData($row) {
-            if ($.trim($row.find('input[name="id[]"]').val())) {
+            if (String(($row.find('input[name="id[]"]').val()) ?? '').trim()) {
                 return true;
             }
-            if ($.trim($row.find('input[name="trans_date[]"]').val())) {
+            if (String(($row.find('input[name="trans_date[]"]').val()) ?? '').trim()) {
                 return true;
             }
-            if ($.trim($row.find('input[name="entry_date[]"]').val())) {
+            if (String(($row.find('input[name="entry_date[]"]').val()) ?? '').trim()) {
                 return true;
             }
-            if ($.trim($row.find('[name="description[]"]').val())) {
+            if (String(($row.find('[name="description[]"]').val()) ?? '').trim()) {
                 return true;
             }
-            if ($.trim($row.find('input[name="amount_ex_gst[]"]').val())) {
+            if (String(($row.find('input[name="amount_ex_gst[]"]').val()) ?? '').trim()) {
                 return true;
             }
-            if ($.trim($row.find('input[name="hours[]"]').val())) {
+            if (String(($row.find('input[name="hours[]"]').val()) ?? '').trim()) {
                 return true;
             }
             var paymentType = $row.find('select[name="payment_type[]"]').val();
@@ -4910,7 +4910,7 @@ success: function(response) {
         if (!window.composeChecklistSearchRegistered && $.fn.dataTable && $.fn.dataTable.ext) {
             window.composeChecklistSearchRegistered = true;
             $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
-            if ($(settings.nTable).attr('id') !== 'mychecklist-datatable') return true;
+            if ($(settings.table).attr('id') !== 'mychecklist-datatable') return true;
             var filterIds = window.composeChecklistFilterIds;
             if (filterIds === undefined || filterIds === null) return true;
             var rowNode = null;

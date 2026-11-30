@@ -835,7 +835,7 @@ jQuery(document).ready(function($){
                     success: function(response){
                         
                         // Parse response if it's a string (fallback for older jQuery versions)
-                        var obj = (typeof response === 'string') ? $.parseJSON(response) : response;
+                        var obj = (typeof response === 'string') ? JSON.parse(response) : response;
                         
                         if(!obj.status) {
                             crmAlert('Error: ' + obj.message);
@@ -916,7 +916,7 @@ jQuery(document).ready(function($){
                 data: { receiptId: clickedReceiptIds[0], receipt_type: 2 },
                 dataType: 'json',
                 success: function(response) {
-                    var obj = (typeof response === 'string') ? $.parseJSON(response) : response;
+                    var obj = (typeof response === 'string') ? JSON.parse(response) : response;
                     if (obj.status) {
                         clickedReceiptIds = [];
                         $('.listing-container .custom-error-msg').text(obj.message);

@@ -694,7 +694,7 @@ jQuery(document).ready(function($){
                 },
                 success: function(response) {
                     $('.popuploader').hide();
-                    var obj = (typeof response === 'string') ? $.parseJSON(response) : response;
+                    var obj = (typeof response === 'string') ? JSON.parse(response) : response;
                     $('.update_task').popover('hide');
                     if (obj && obj.success) {
                         spaReload();

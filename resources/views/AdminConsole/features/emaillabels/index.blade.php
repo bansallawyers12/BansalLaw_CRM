@@ -416,12 +416,12 @@ jQuery(document).ready(function($) {
 		}
 
 		function updatePreview() {
-			var name = $.trim($(nameInput).val()) || 'Label name';
+			var name = String(($(nameInput).val()) ?? '').trim() || 'Label name';
 			var color = $(colorHex).val();
 			if (!/^#[0-9A-Fa-f]{6}$/.test(color)) {
 				color = defaultColor;
 			}
-			var icon = $.trim($(iconInput).val()) || 'fa-solid fa-tag';
+			var icon = String(($(iconInput).val()) ?? '').trim() || 'fa-solid fa-tag';
 			$(preview).css({
 				backgroundColor: color + '20',
 				borderColor: color,
@@ -664,7 +664,7 @@ jQuery(document).ready(function($) {
 				'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
 			},
 			success: function(resp) {
-				var obj = typeof resp === 'object' ? resp : $.parseJSON(resp);
+				var obj = typeof resp === 'object' ? resp : JSON.parse(resp);
 				if (obj.status == 1) {
 					$('#id_' + pendingDeleteLabelId).remove();
 					ensureEmptyStateIfNeeded();

@@ -275,7 +275,7 @@
     }
 
     $('#mdt-search-btn').on('click', function () {
-        state.search = $.trim($searchInput.val());
+        state.search = String(($searchInput.val()) ?? '').trim();
         state.page = 1;
         loadList(1);
     });

@@ -437,7 +437,7 @@
     });
 
     $('#staff-search-btn').on('click', function () {
-        state.search = $.trim($searchInput.val());
+        state.search = String(($searchInput.val()) ?? '').trim();
         state.page = 1;
         loadStaffList(1);
     });
@@ -544,10 +544,10 @@
     $('#staff-admin-app .change-status').off('change');
 
     $(document).on('change', '#staff-admin-app .change-status', function () {
-        var id = $.trim($(this).attr('data-id'));
-        var currentStatus = $.trim($(this).attr('data-status'));
-        var table = $.trim($(this).attr('data-table'));
-        var col = $.trim($(this).attr('data-col'));
+        var id = String(($(this).attr('data-id')) ?? '').trim();
+        var currentStatus = String(($(this).attr('data-status')) ?? '').trim();
+        var table = String(($(this).attr('data-table')) ?? '').trim();
+        var col = String(($(this).attr('data-col')) ?? '').trim();
         var $toggle = $(this);
 
         if (!id || table !== 'staff') {

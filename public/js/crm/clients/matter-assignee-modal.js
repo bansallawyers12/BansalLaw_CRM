@@ -257,7 +257,7 @@
 
     window.prepareChangeMatterAssigneeSubmit = function () {
         var $ourRole = $inChangeMatterModal('#change_matter_our_party_role');
-        var ourRole = $.trim(readChangeMatterSelectValue('#change_matter_our_party_role') || '');
+        var ourRole = String((readChangeMatterSelectValue('#change_matter_our_party_role') || '') ?? '').trim();
         if ($ourRole.length && ourRole === '') {
             if (typeof iziToast !== 'undefined' && iziToast.warning) {
                 iziToast.warning({ title: 'Required', message: 'Our client\'s role is required.', position: 'topRight' });

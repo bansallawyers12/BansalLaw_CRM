@@ -715,7 +715,7 @@
 
                 var appointment_item = $('.appointment_item').val();
 
-                if( !$.trim(appointment_item) ){
+                if( !String((appointment_item) ?? '').trim() ){
 
                     flag = 0;
 
@@ -723,7 +723,7 @@
 
                 }
 
-                if( !$.trim(fullname) ){
+                if( !String((fullname) ?? '').trim() ){
 
                     flag = 0;
 
@@ -745,7 +745,7 @@
 
                     flag = 0;
 
-                    if(!$.trim(email)){
+                    if(!String((email) ?? '').trim()){
 
                         $('.email').after('<span class="custom-error" role="alert">Email is required.</span>');
 
@@ -759,7 +759,7 @@
 
 
 
-                if( !$.trim(phone) ){
+                if( !String((phone) ?? '').trim() ){
 
                     flag = 0;
 
@@ -783,7 +783,7 @@
 
 
 
-                if( !$.trim(description) ){
+                if( !String((description) ?? '').trim() ){
 
                     flag = 0;
 
@@ -791,7 +791,7 @@
 
                 }
 
-                if( !$.trim(description) ){
+                if( !String((description) ?? '').trim() ){
 
                     flag = 0;
 
@@ -799,7 +799,7 @@
 
                 }
 
-                if( !$.trim(timeslot_col_date) || !$.trim(timeslot_col_time)  ){
+                if( !String((timeslot_col_date) ?? '').trim() || !String((timeslot_col_time) ?? '').trim()  ){
 
                     flag = 0;
 

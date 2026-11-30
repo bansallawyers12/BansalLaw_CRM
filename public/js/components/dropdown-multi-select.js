@@ -161,7 +161,7 @@
 
         $root.find('.checkbox-item:checked').each(function() {
             var $item = $(this).closest('.assignee-item');
-            var name = $.trim($item.data('staff-name') || $item.find('.assignee-picker-row__text').text());
+            var name = String(($item.data('staff-name') || $item.find('.assignee-picker-row__text').text()) ?? '').trim();
             var value = $(this).val();
             if (!value) {
                 return;

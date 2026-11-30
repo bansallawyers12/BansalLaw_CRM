@@ -752,7 +752,7 @@
 					type: 'POST',
 					data: { id: appliid, waitcountdata: $('#waitcountdata').val(), waitingtype: waitingtype },
 					success: function (response) {
-						var obj = $.parseJSON(response);
+						var obj = JSON.parse(response);
 						if (obj.status) {
 							refreshCurrentTab();
 						} else {
@@ -773,7 +773,7 @@
 					type: 'GET',
 					data: { id: appliid, assinee: $('#changeassignee').val() },
 					success: function (response) {
-						var obj = $.parseJSON(response);
+						var obj = JSON.parse(response);
 						if (obj.status) {
 							crmAlert(obj.message);
 							refreshCurrentTab();

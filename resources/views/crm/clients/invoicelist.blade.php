@@ -1565,7 +1565,7 @@ jQuery(document).ready(function($){
                     data: {clickedReceiptIds:clickedReceiptIds},
                     success: function(response){
                         // Parse response if it's a string (fallback for older jQuery versions)
-                        var obj = (typeof response === 'string') ? $.parseJSON(response) : response;
+                        var obj = (typeof response === 'string') ? JSON.parse(response) : response;
 
                         if(obj.status){
                             // Keep diagnostics in the console only — never show debug_info to end users.

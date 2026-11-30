@@ -1988,7 +1988,7 @@ $('.send-sms-btn').on('click', function() {
             // Parse response if it's a string (fallback; guard empty to prevent "Unexpected end of input")
             var data;
             try {
-                data = (typeof response === 'string' && response.trim()) ? (typeof $.parseJSON === 'function' ? $.parseJSON(response) : JSON.parse(response)) : (response || {});
+                data = (typeof response === 'string' && response.trim()) ? JSON.parse(response) : (response || {});
             } catch (e) {
                 data = {};
             }
