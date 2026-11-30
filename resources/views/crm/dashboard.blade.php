@@ -239,7 +239,7 @@
 
 @push('styles')
 @once
-@vite(['resources/css/fullcalendar-v6.css'])
+@vite(['resources/css/fullcalendar-v7.css'])
 <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}?v={{ @filemtime(public_path('css/dashboard.css')) ?: time() }}">
 <link rel="stylesheet" href="{{ asset('css/task-popover-modern.css') }}?v={{ @filemtime(public_path('css/task-popover-modern.css')) ?: time() }}">
 @endonce

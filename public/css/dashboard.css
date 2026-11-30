@@ -316,59 +316,68 @@
     height: auto;
 }
 
-.dashboard-calendar-container .fc {
-    --fc-small-font-size: 0.8125rem;
-    --fc-page-bg-color: transparent;
-    --fc-neutral-bg-color: rgba(248, 250, 252, 0.85);
-    --fc-neutral-text-color: var(--text-muted-color);
-    --fc-border-color: rgba(200, 220, 239, 0.75);
-    --fc-button-text-color: var(--primary-color);
-    --fc-button-bg-color: transparent;
-    --fc-button-border-color: var(--border-color);
-    --fc-button-hover-bg-color: var(--background-color);
-    --fc-button-hover-border-color: var(--border-color);
-    --fc-button-hover-text-color: var(--primary-color);
-    --fc-button-active-bg-color: var(--primary-color);
-    --fc-button-active-border-color: var(--primary-color);
-    --fc-button-active-text-color: #fff;
-    --fc-event-bg-color: var(--primary-color);
-    --fc-event-border-color: transparent;
-    --fc-event-text-color: #fff;
-    --fc-today-bg-color: rgba(30, 61, 96, 0.04);
-    --fc-now-indicator-color: var(--danger-color);
+.dashboard-calendar-container {
+    --fc-classic-button: transparent;
+    --fc-classic-button-border: var(--border-color);
+    --fc-classic-button-foreground: var(--primary-color);
+    --fc-classic-button-strong: var(--primary-color);
+    --fc-classic-button-strong-border: var(--primary-color);
+    --fc-classic-border: rgba(200, 220, 239, 0.75);
+    --fc-classic-today: rgba(30, 61, 96, 0.04);
+    --fc-classic-now: var(--danger-color);
+    --fc-classic-highlight: rgba(58, 111, 168, 0.14);
+    --fc-classic-muted: rgba(248, 250, 252, 0.85);
+    --fc-classic-muted-foreground: var(--text-muted-color);
+    --fc-classic-event: var(--primary-color);
+    --fc-classic-event-contrast: #fff;
+    --fc-classic-background: transparent;
     font-family: inherit;
 }
 
-.dashboard-calendar-container .fc .fc-toolbar {
+.dashboard-calendar-container .crm-fc-toolbar {
     margin-bottom: 16px !important;
     gap: 10px;
 }
 
-.dashboard-calendar-container .fc-toolbar-title {
+.dashboard-calendar-container .crm-fc-toolbar-title {
     font-size: 1.05rem;
     font-weight: 700;
     color: var(--primary-color);
     letter-spacing: -0.01em;
 }
 
-.dashboard-calendar-container .fc-button {
+.dashboard-calendar-container .crm-fc-button {
     border-radius: 8px !important;
     font-weight: 600;
     font-size: 0.8125rem;
     padding: 6px 12px;
     box-shadow: none !important;
+    background-color: transparent;
+    color: var(--primary-color);
+    border-color: var(--border-color);
     transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-.dashboard-calendar-container .fc-button-group > .fc-button {
+.dashboard-calendar-container .crm-fc-button:hover:not(:disabled) {
+    background-color: var(--background-color);
+    color: var(--primary-color);
+}
+
+.dashboard-calendar-container .crm-fc-button-active {
+    background-color: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    color: #fff !important;
+}
+
+.dashboard-calendar-container .crm-fc-button-group > .crm-fc-button {
     border-radius: 0 !important;
 }
 
-.dashboard-calendar-container .fc-button-group > .fc-button:first-child {
+.dashboard-calendar-container .crm-fc-button-group > .crm-fc-button:first-child {
     border-radius: 8px 0 0 8px !important;
 }
 
-.dashboard-calendar-container .fc-button-group > .fc-button:last-child {
+.dashboard-calendar-container .crm-fc-button-group > .crm-fc-button:last-child {
     border-radius: 0 8px 8px 0 !important;
 }
 
@@ -422,7 +431,7 @@
     padding: 4px 6px;
 }
 
-.dashboard-calendar-container .fc-event {
+.dashboard-calendar-container .crm-fc-event {
     cursor: pointer;
     font-size: 0.78rem;
     font-weight: 600;
@@ -434,9 +443,9 @@
     overflow: hidden;
 }
 
-.dashboard-calendar-container .fc-event .fc-event-main,
-.dashboard-calendar-container .fc-event .fc-event-title,
-.dashboard-calendar-container .fc-event .fc-event-time {
+.dashboard-calendar-container .crm-fc-event .crm-fc-event-main,
+.dashboard-calendar-container .crm-fc-event .crm-fc-event-title,
+.dashboard-calendar-container .crm-fc-event .crm-fc-event-time {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -445,7 +454,7 @@
 }
 
 .dashboard-calendar-container .cal-month-chip,
-.dashboard-calendar-section .fc-more-popover .cal-month-chip {
+.dashboard-calendar-section .crm-fc-popover .cal-month-chip {
     display: flex;
     align-items: baseline;
     gap: 4px;
@@ -455,14 +464,14 @@
 }
 
 .dashboard-calendar-container .cal-month-chip__time,
-.dashboard-calendar-section .fc-more-popover .cal-month-chip__time {
+.dashboard-calendar-section .crm-fc-popover .cal-month-chip__time {
     flex: 0 0 auto;
     font-weight: 700;
     opacity: 0.92;
 }
 
 .dashboard-calendar-container .cal-month-chip__title,
-.dashboard-calendar-section .fc-more-popover .cal-month-chip__title {
+.dashboard-calendar-section .crm-fc-popover .cal-month-chip__title {
     flex: 1 1 auto;
     min-width: 0;
     overflow: hidden;
@@ -512,65 +521,65 @@
     margin-top: 1px;
 }
 
-.dashboard-calendar-container .fc-event.event-court,
-.dashboard-calendar-container .fc-event.event-kind-court_hearing {
+.dashboard-calendar-container .crm-fc-event.event-court,
+.dashboard-calendar-container .crm-fc-event.event-kind-court_hearing {
     background-color: #e8590c !important;
     border-color: #e8590c !important;
     color: #fff !important;
 }
 
-.dashboard-calendar-container .fc-event.event-meeting:not(.event-kind-website_booking) {
+.dashboard-calendar-container .crm-fc-event.event-meeting:not(.event-kind-website_booking) {
     background-color: #0069d9 !important;
     border-color: #0069d9 !important;
     color: #fff !important;
 }
 
-.dashboard-calendar-container .fc-event.event-kind-website_booking {
+.dashboard-calendar-container .crm-fc-event.event-kind-website_booking {
     color: #fff !important;
 }
-.dashboard-calendar-container .fc-event.event-status-pending {
+.dashboard-calendar-container .crm-fc-event.event-status-pending {
     background-color: #e0a800 !important;
     border-color: #e0a800 !important;
     color: #000 !important;
 }
-.dashboard-calendar-container .fc-event.event-status-paid,
-.dashboard-calendar-container .fc-event.event-status-rescheduled {
+.dashboard-calendar-container .crm-fc-event.event-status-paid,
+.dashboard-calendar-container .crm-fc-event.event-status-rescheduled {
     background-color: #0069d9 !important;
     border-color: #0069d9 !important;
 }
-.dashboard-calendar-container .fc-event.event-status-confirmed {
+.dashboard-calendar-container .crm-fc-event.event-status-confirmed {
     background-color: #218838 !important;
     border-color: #218838 !important;
 }
-.dashboard-calendar-container .fc-event.event-status-completed {
+.dashboard-calendar-container .crm-fc-event.event-status-completed {
     background-color: #138496 !important;
     border-color: #138496 !important;
 }
-.dashboard-calendar-container .fc-event.event-status-cancelled {
+.dashboard-calendar-container .crm-fc-event.event-status-cancelled {
     background-color: #c82333 !important;
     border-color: #c82333 !important;
 }
-.dashboard-calendar-container .fc-event.event-status-no_show,
-.dashboard-calendar-container .fc-event.event-status-other {
+.dashboard-calendar-container .crm-fc-event.event-status-no_show,
+.dashboard-calendar-container .crm-fc-event.event-status-other {
     background-color: #5a6268 !important;
     border-color: #5a6268 !important;
 }
 
-.dashboard-calendar-container .fc-event.event-deadline,
-.dashboard-calendar-container .fc-event.event-kind-action,
-.dashboard-calendar-container .fc-event.event-kind-matter_deadline {
+.dashboard-calendar-container .crm-fc-event.event-deadline,
+.dashboard-calendar-container .crm-fc-event.event-kind-action,
+.dashboard-calendar-container .crm-fc-event.event-kind-matter_deadline {
     background-color: #c82333 !important;
     border-color: #c82333 !important;
     color: #fff !important;
 }
 
-.dashboard-calendar-container .fc-event.event-reminder {
+.dashboard-calendar-container .crm-fc-event.event-reminder {
     background-color: #e0a800 !important;
     border-color: #e0a800 !important;
     color: #000 !important;
 }
 
-.dashboard-calendar-container .fc-event.event-other {
+.dashboard-calendar-container .crm-fc-event.event-other {
     background-color: #5a6268 !important;
     border-color: #5a6268 !important;
     color: #fff !important;
@@ -580,13 +589,13 @@
     background: rgba(30, 61, 96, 0.035);
 }
 
-.dashboard-calendar-container .dashboard-cal-day-past .fc-daygrid-day-number {
+.dashboard-calendar-container .dashboard-cal-day-past .crm-fc-day-number {
     color: var(--text-muted-color);
 }
 
-.dashboard-calendar-container .fc-day-past .fc-event,
-.dashboard-calendar-container .fc-event.cal-event-past-day,
-.dashboard-calendar-section .fc-more-popover .fc-event.cal-event-past-day {
+.dashboard-calendar-container .dashboard-cal-day-past .crm-fc-event,
+.dashboard-calendar-container .crm-fc-event.cal-event-past-day,
+.dashboard-calendar-section .crm-fc-popover .crm-fc-event.cal-event-past-day {
     background-color: #94A3B8 !important;
     border-color: #94A3B8 !important;
     color: #fff !important;
@@ -5146,12 +5155,12 @@ a.responsible-matters-primary:hover {
     box-shadow: none !important;
 }
 
-.dashboard-calendar-container .fc .fc-toolbar {
+.dashboard-calendar-container .crm-fc-toolbar {
     margin-bottom: 6px !important;
 }
 
 .dashboard-calendar-container .fc-scrollgrid,
-.dashboard-calendar-container .fc-button {
+.dashboard-calendar-container .crm-fc-button {
     border-radius: 3px !important;
 }
 

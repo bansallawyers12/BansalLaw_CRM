@@ -477,10 +477,10 @@ Every instance below uses the native browser `confirm()` dialog on the live serv
 | 7 | 🔴 Active | `crm/assignee/index.blade.php` | 163 | `'Are you sure want to delete?'` | Master Task List Deletion | SweetAlert2 Destructive Modal |
 | 8 | 🔴 Active | `crm/assignee/tasks/completed.blade.php` | 628 | `'Are you sure want to delete?'` | Completed Task Row Action | SweetAlert2 Destructive Modal |
 | 9 | 🔴 Active | `crm/assignee/tasks.blade.php` | 1338 | `'Are you sure?'` | Bulk Task Action | SweetAlert2 Warning Modal |
-| 10 | 🔴 Active | `crm/booking/appointments/calendar-v6.blade.php` | 2980 | `'Delete this important event?'` | Calendar Event Removal | SweetAlert2 Destructive Modal |
-| 11 | 🔴 Active | `crm/booking/appointments/calendar-v6.blade.php` | 3265 | `'Are you sure you want to change the status to "${newStatus}"?'` | Status Change Confirmation | SweetAlert2 Question Modal |
-| 12 | 🔴 Active | `crm/booking/appointments/calendar-v6.blade.php` | 3376 | `'Are you sure you want to change the consultant? This will move...'` | Consultant Re-assignment | SweetAlert2 Warning Modal |
-| 13 | 🔴 Active | `crm/booking/appointments/calendar-v6.blade.php` | 3523 | `'Are you sure you want to reschedule this appointment to ${newDate}...'` | Drag-and-drop Reschedule | SweetAlert2 Question Modal |
+| 10 | 🔴 Active | `crm/booking/appointments/calendar-v7.blade.php` | 2980 | `'Delete this important event?'` | Calendar Event Removal | SweetAlert2 Destructive Modal |
+| 11 | 🔴 Active | `crm/booking/appointments/calendar-v7.blade.php` | 3265 | `'Are you sure you want to change the status to "${newStatus}"?'` | Status Change Confirmation | SweetAlert2 Question Modal |
+| 12 | 🔴 Active | `crm/booking/appointments/calendar-v7.blade.php` | 3376 | `'Are you sure you want to change the consultant? This will move...'` | Consultant Re-assignment | SweetAlert2 Warning Modal |
+| 13 | 🔴 Active | `crm/booking/appointments/calendar-v7.blade.php` | 3523 | `'Are you sure you want to reschedule this appointment to ${newDate}...'` | Drag-and-drop Reschedule | SweetAlert2 Question Modal |
 | 14 | 🔴 Active | `crm/booking/appointments/index.blade.php` | 1163 | `'Start manual sync now? This will fetch latest appointments...'` | Public Website API Sync | SweetAlert2 Info Modal |
 | 15 | 🔴 Active | `crm/booking/appointments/show.blade.php` | 868 | `'Update appointment status to ' + newStatus + '?'` | Status Dropdown Change | SweetAlert2 Question Modal |
 | 16 | 🔴 Active | `crm/booking/appointments/show.blade.php` | 921 | `'Mark appointment as completed?'` | Quick Completion Button | SweetAlert2 Success Modal |

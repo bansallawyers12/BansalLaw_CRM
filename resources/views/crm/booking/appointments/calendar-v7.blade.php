@@ -2,8 +2,8 @@
 @section('title', ucfirst($type) . ' Calendar - Website Bookings')
 
 @section('styles')
-{{-- FullCalendar v6 only: themed overrides scoped to .booking-calendar-page. Globals window.FullCalendar + FullCalendarPlugins come from layout @vite(app.js) — do not load a second FullCalendar script. --}}
-@vite(['resources/css/fullcalendar-v6.css'])
+{{-- FullCalendar v7 only: themed overrides scoped to .booking-calendar-page. Globals window.FullCalendar + FullCalendarPlugins come from layout @vite(app.js) — do not load a second FullCalendar script. --}}
+@vite(['resources/css/fullcalendar-v7.css'])
 @endsection
 
 @section('content')
@@ -111,7 +111,7 @@
                     <h4>
                         <i class="fa-solid fa-calendar-days me-2"></i>
                         {{ $calendarTitle }}
-                        <small class="text-muted">{{ $calendarMode === 'personal' ? '(Personal calendar)' : '(Website Bookings - v6)' }}</small>
+                        <small class="text-muted">{{ $calendarMode === 'personal' ? '(Personal calendar)' : '(Website Bookings - v7)' }}</small>
                     </h4>
                     <div class="card-header-action">
                         @if(!empty($canManagePersonalEvents))
@@ -246,14 +246,14 @@
                     </div>
 
                     <!-- Calendar -->
-                    <div class="calendar-v6-wrapper" id="bookingCalendarWrapper">
-                        <div id="bookingCalendarLoader" class="calendar-v6-loader" role="status" aria-live="polite" aria-busy="true">
-                            <div class="calendar-v6-loader__panel">
-                                <span class="calendar-v6-loader__spinner" aria-hidden="true"></span>
-                                <span class="calendar-v6-loader__text">Loading calendar events…</span>
+                    <div class="calendar-v7-wrapper" id="bookingCalendarWrapper">
+                        <div id="bookingCalendarLoader" class="calendar-v7-loader" role="status" aria-live="polite" aria-busy="true">
+                            <div class="calendar-v7-loader__panel">
+                                <span class="calendar-v7-loader__spinner" aria-hidden="true"></span>
+                                <span class="calendar-v7-loader__text">Loading calendar events…</span>
                             </div>
                         </div>
-                        <div id="calendar" class="calendar-v6-container"></div>
+                        <div id="calendar" class="calendar-v7-container"></div>
                     </div>
                 </div>
             </div>
@@ -426,11 +426,11 @@ function waitForFullCalendar(callback, maxAttempts = 100) {
             callback();
         } else if (attempts >= maxAttempts) {
             clearInterval(checkInterval);
-            console.error('❌ FullCalendar v6 not loaded after waiting. Please rebuild assets: npm run build');
+            console.error('❌ FullCalendar v7 not loaded after waiting. Please rebuild assets: npm run build');
             setBookingCalendarLoading(false);
             const calendarEl = document.getElementById('calendar');
             if (calendarEl) {
-                calendarEl.innerHTML = '<div class="alert alert-danger">FullCalendar v6 failed to load. Please refresh the page or rebuild assets.</div>';
+                calendarEl.innerHTML = '<div class="alert alert-danger">FullCalendar v7 failed to load. Please refresh the page or rebuild assets.</div>';
             }
         }
     }, 100);
@@ -573,10 +573,9 @@ function mapImportantCalendarRow(apt) {
         start: start,
         end: end,
         allDay: allDay,
-        backgroundColor: style.bg,
-        borderColor: style.border,
-        textColor: style.text,
-        classNames: [style.className, 'event-important'],
+        color: style.bg,
+        contrastColor: style.text,
+        className: [style.className, 'event-important'].filter(Boolean).join(' '),
         extendedProps: Object.assign({}, apt, {
             event_kind: apt.event_kind,
             read_only: readOnly
@@ -683,7 +682,7 @@ document.addEventListener('DOMContentLoaded', function() {
         let bookingCalFirstLoadDone = false;
         let bookingCalDidEmptyRefetch = false;
 
-        // Initialize FullCalendar v6
+        // Initialize FullCalendar v7
         const bookingCalDateParam = (function () {
             try {
                 var raw = new URLSearchParams(window.location.search).get('date');
@@ -697,11 +696,27 @@ document.addEventListener('DOMContentLoaded', function() {
         })();
         const calendar = new FullCalendar.Calendar(calendarEl, {
         plugins: [
+            FullCalendarPlugins.themePlugin,
             FullCalendarPlugins.dayGridPlugin,
             FullCalendarPlugins.timeGridPlugin,
             FullCalendarPlugins.interactionPlugin,
             FullCalendarPlugins.listPlugin
         ],
+        buttonClass: function (info) {
+            var classes = ['crm-fc-button'];
+            if (info && info.isSelected) classes.push('crm-fc-button-active');
+            if (info && info.name === 'today') classes.push('crm-fc-today-button');
+            return classes.join(' ');
+        },
+        buttonGroupClass: 'crm-fc-button-group',
+        toolbarClass: 'crm-fc-toolbar',
+        toolbarTitleClass: 'crm-fc-toolbar-title',
+        toolbarSectionClass: 'crm-fc-toolbar-section',
+        popoverClass: 'crm-fc-popover',
+        dayCellTopInnerClass: 'crm-fc-day-number',
+        eventInnerClass: 'crm-fc-event-main',
+        eventTitleClass: 'crm-fc-event-title',
+        eventTimeClass: 'crm-fc-event-time',
         
         // Initial view and header
         initialView: 'dayGridMonth',
@@ -739,6 +754,11 @@ document.addEventListener('DOMContentLoaded', function() {
             meridiem: 'short'
         },
 
+        views: {
+            dayGrid: { listItemEventBeforeClass: 'crm-fc-hide-event-dot' },
+            timeGrid: { listItemEventBeforeClass: 'crm-fc-hide-event-dot' }
+        },
+
         eventContent: function (arg) {
             if (arg.view.type !== 'dayGridMonth') {
                 return true;
@@ -764,19 +784,17 @@ document.addEventListener('DOMContentLoaded', function() {
             var startYmd = (selectInfo.startStr || '').slice(0, 10);
             return !isBookingCalendarPastYmd(startYmd) && !isBookingCalendarWeekendYmd(startYmd);
         },
-        dayCellClassNames: function (arg) {
-            var ymd = (arg.dateStr || '').slice(0, 10);
-            if (isBookingCalendarPastYmd(ymd)) {
-                return ['booking-cal-day-past'];
-            }
-            return [];
+        dayCellClass: function (arg) {
+            var ymd = ymdFromCalendarDate(arg && arg.date);
+            var past = ymd ? isBookingCalendarPastYmd(ymd) : !!(arg && arg.isPast);
+            return past ? 'booking-cal-day-past' : '';
         },
-        eventClassNames: function (arg) {
-            var ymd = String(arg.event.startStr || '').slice(0, 10);
-            if (isBookingCalendarPastYmd(ymd)) {
-                return ['cal-event-past-day'];
+        eventClass: function (arg) {
+            var ymd = String((arg.event && arg.event.startStr) || '').slice(0, 10);
+            if (isBookingCalendarPastYmd(ymd) || (arg && arg.isPast)) {
+                return 'crm-fc-event cal-event-past-day';
             }
-            return [];
+            return 'crm-fc-event';
         },
         
         // Event source - fetch from API
@@ -790,7 +808,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     return !isBookingCalendarPastYmd(ymd);
                 });
 
-                // Transform appointments to FullCalendar v6 event format
+                // Transform appointments to FullCalendar v7 event format
                 const events = rows.map(apt => {
                     if (
                         apt.event_kind === 'staff_event'
@@ -814,9 +832,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     
                     // Determine color based on status column only
                     // If status = 'paid' → blue color, if status = 'pending' → pending color, etc.
-                    const backgroundColor = getStatusColor(apt.status);
-                    const borderColor = getStatusColor(apt.status);
-                    const textColor = getStatusTextColor(apt.status);
+                    const eventColor = getStatusColor(apt.status);
+                    const eventContrast = getStatusTextColor(apt.status);
                     
                     const eventId = apt.read_only
                         ? ('ext-' + (apt.bansal_appointment_id ?? apt.id))
@@ -827,10 +844,9 @@ document.addEventListener('DOMContentLoaded', function() {
                         title: `${apt.client_name} (${meetingTypeDisplay})`,
                         start: apt.appointment_datetime,
                         end: endTime,
-                        backgroundColor: backgroundColor,
-                        borderColor: borderColor,
-                        textColor: textColor,
-                        classNames: ['event-' + apt.status, apt.status === 'paid' ? 'event-paid' : ''],
+                        color: eventColor,
+                        contrastColor: eventContrast,
+                        className: ['event-' + apt.status, apt.status === 'paid' ? 'event-paid' : ''].filter(Boolean).join(' '),
                         extendedProps: {
                             client_id: apt.client_id,
                             client_id_encoded: apt.client_id_encoded,
@@ -2714,6 +2730,19 @@ document.addEventListener('DOMContentLoaded', function() {
             .replace(/'/g, '&#39;');
     }
 
+    function ymdFromCalendarDate(date) {
+        if (!date) return '';
+        if (typeof date === 'string') return date.slice(0, 10);
+        if (typeof date.year === 'number' && typeof date.month === 'number' && typeof date.day === 'number') {
+            return date.year + '-' + String(date.month).padStart(2, '0') + '-' + String(date.day).padStart(2, '0');
+        }
+        if (Object.prototype.toString.call(date) === '[object Date]' && !isNaN(date.getTime())) {
+            return date.toLocaleDateString('en-CA', { timeZone: 'Australia/Melbourne' });
+        }
+        var match = String(date).match(/\d{4}-\d{2}-\d{2}/);
+        return match ? match[0] : '';
+    }
+
     function isBookingCalendarPastYmd(dateStr) {
         if (!dateStr || typeof dateStr !== 'string') {
             return false;
@@ -3122,7 +3151,7 @@ document.addEventListener('DOMContentLoaded', function() {
             statusEl.textContent = 'Updating calendar records…';
         }
 
-        const loaderText = document.querySelector('#bookingCalendarLoader .calendar-v6-loader__text');
+        const loaderText = document.querySelector('#bookingCalendarLoader .calendar-v7-loader__text');
         const previousLoaderText = loaderText ? loaderText.textContent : '';
         if (loaderText) {
             loaderText.textContent = 'Refreshing calendar records…';
@@ -4292,7 +4321,7 @@ document.addEventListener('DOMContentLoaded', function() {
     background-color: #5a6268;
 }
 
-.calendar-v6-wrapper {
+.calendar-v7-wrapper {
     position: relative;
     min-height: 520px;
     padding: 4px;
@@ -4302,11 +4331,11 @@ document.addEventListener('DOMContentLoaded', function() {
     overflow: hidden;
 }
 
-.calendar-v6-wrapper .calendar-v6-container {
+.calendar-v7-wrapper .calendar-v7-container {
     padding: 8px 12px 12px;
 }
 
-.calendar-v6-loader {
+.calendar-v7-loader {
     position: absolute;
     inset: 0;
     z-index: 20;
@@ -4318,13 +4347,13 @@ document.addEventListener('DOMContentLoaded', function() {
     transition: opacity 0.18s ease, visibility 0.18s ease;
 }
 
-.calendar-v6-loader.is-hidden {
+.calendar-v7-loader.is-hidden {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
 }
 
-.calendar-v6-loader__panel {
+.calendar-v7-loader__panel {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -4337,7 +4366,7 @@ document.addEventListener('DOMContentLoaded', function() {
     color: var(--navy);
 }
 
-.calendar-v6-loader__spinner {
+.calendar-v7-loader__spinner {
     width: 34px;
     height: 34px;
     border: 3px solid rgba(30, 61, 96, 0.15);
@@ -4346,7 +4375,7 @@ document.addEventListener('DOMContentLoaded', function() {
     animation: bookingCalSpin 0.75s linear infinite;
 }
 
-.calendar-v6-loader__text {
+.calendar-v7-loader__text {
     font-size: 14px;
     font-weight: 600;
     color: var(--navy, #1e3d60);
@@ -4373,7 +4402,7 @@ document.addEventListener('DOMContentLoaded', function() {
 }
 
 #calendar .cal-month-chip,
-.fc-more-popover .cal-month-chip {
+.crm-fc-popover .cal-month-chip {
     display: flex;
     align-items: baseline;
     gap: 4px;
@@ -4383,14 +4412,14 @@ document.addEventListener('DOMContentLoaded', function() {
 }
 
 #calendar .cal-month-chip__time,
-.fc-more-popover .cal-month-chip__time {
+.crm-fc-popover .cal-month-chip__time {
     flex: 0 0 auto;
     font-weight: 700;
     opacity: 0.92;
 }
 
 #calendar .cal-month-chip__title,
-.fc-more-popover .cal-month-chip__title {
+.crm-fc-popover .cal-month-chip__title {
     flex: 1 1 auto;
     min-width: 0;
     overflow: hidden;
@@ -4398,13 +4427,13 @@ document.addEventListener('DOMContentLoaded', function() {
     white-space: nowrap;
 }
 
-#calendar .booking-cal-day-past .fc-daygrid-day-number {
+#calendar .booking-cal-day-past .crm-fc-day-number {
     color: var(--text-muted, #5e7a90);
 }
 
-#calendar .fc-day-past .fc-event,
-#calendar .fc-event.cal-event-past-day,
-.fc-more-popover .fc-event.cal-event-past-day {
+#calendar .booking-cal-day-past .crm-fc-event,
+#calendar .crm-fc-event.cal-event-past-day,
+.crm-fc-popover .crm-fc-event.cal-event-past-day {
     background-color: #94A3B8 !important;
     border-color: #94A3B8 !important;
     color: #fff !important;

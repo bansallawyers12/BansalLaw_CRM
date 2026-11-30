@@ -8,7 +8,7 @@ export default defineConfig({
         laravel({
             input: [
                 'resources/css/app.css',
-                'resources/css/fullcalendar-v6.css',
+                'resources/css/fullcalendar-v7.css',
                 'resources/js/app.js',
             ],
             refresh: true,

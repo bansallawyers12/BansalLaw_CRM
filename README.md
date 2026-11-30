@@ -222,7 +222,7 @@ Versions below match the current `composer.lock` / `package.json` (Jul 2026). Re
 | `jquery` | 4.1.0 | Legacy Blade / DataTables glue |
 | `bootstrap` | ^5.3.7 | CRM UI framework (copied to `public/`) |
 | `@fortawesome/fontawesome-free` | ^7.3.0 | Icons |
-| `@fullcalendar/core` | ^6.1.20 | Calendar (daygrid, timegrid, list, interaction) |
+| `fullcalendar` | 7.1.5 | Calendar (classic theme, daygrid, timegrid, list, interaction) |
 | `flatpickr` | ^4.6.13 | Date/time pickers (DD/MM/YYYY) |
 | `datatables.net` / `datatables.net-bs5` | ^2.3.8 | Tables |
 | `chart.js` | ^4.5.1 | Analytics charts |

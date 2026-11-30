@@ -96,6 +96,19 @@
         return (el && el.getAttribute('data-timezone')) || 'Australia/Melbourne';
     }
 
+    function ymdFromCalendarDate(date) {
+        if (!date) return '';
+        if (typeof date === 'string') return date.slice(0, 10);
+        if (typeof date.year === 'number' && typeof date.month === 'number' && typeof date.day === 'number') {
+            return date.year + '-' + String(date.month).padStart(2, '0') + '-' + String(date.day).padStart(2, '0');
+        }
+        if (Object.prototype.toString.call(date) === '[object Date]' && !isNaN(date.getTime())) {
+            return date.toLocaleDateString('en-CA', { timeZone: 'Australia/Melbourne' });
+        }
+        var match = String(date).match(/\d{4}-\d{2}-\d{2}/);
+        return match ? match[0] : '';
+    }
+
     function isWeekendYmd(dateStr) {
         if (!dateStr || typeof dateStr !== 'string') {
             return false;
@@ -2101,11 +2114,27 @@
 
             var calendar = new FullCalendar.Calendar(calendarEl, {
                 plugins: [
+                    FullCalendarPlugins.themePlugin,
                     FullCalendarPlugins.dayGridPlugin,
                     FullCalendarPlugins.timeGridPlugin,
                     FullCalendarPlugins.interactionPlugin,
                     FullCalendarPlugins.listPlugin,
                 ],
+                buttonClass: function (info) {
+                    var classes = ['crm-fc-button'];
+                    if (info && info.isSelected) classes.push('crm-fc-button-active');
+                    if (info && info.name === 'today') classes.push('crm-fc-today-button');
+                    return classes.join(' ');
+                },
+                buttonGroupClass: 'crm-fc-button-group',
+                toolbarClass: 'crm-fc-toolbar',
+                toolbarTitleClass: 'crm-fc-toolbar-title',
+                toolbarSectionClass: 'crm-fc-toolbar-section',
+                popoverClass: 'crm-fc-popover',
+                dayCellTopInnerClass: 'crm-fc-day-number',
+                eventInnerClass: 'crm-fc-event-main',
+                eventTitleClass: 'crm-fc-event-title',
+                eventTimeClass: 'crm-fc-event-time',
                 initialView: 'dayGridMonth',
                 headerToolbar: {
                     left: 'prev,next today',
@@ -2143,24 +2172,27 @@
                     minute: '2-digit',
                     meridiem: 'short',
                 },
+                views: {
+                    dayGrid: { listItemEventBeforeClass: 'crm-fc-hide-event-dot' },
+                    timeGrid: { listItemEventBeforeClass: 'crm-fc-hide-event-dot' },
+                },
                 eventContent: function (arg) {
                     if (arg.view.type === 'dayGridMonth') {
                         return monthGridEventContent(arg);
                     }
                     return true;
                 },
-                dayCellClassNames: function (arg) {
-                    if (arg.isPast) {
-                        return ['dashboard-cal-day-past'];
-                    }
-                    return [];
+                dayCellClass: function (arg) {
+                    var ymd = ymdFromCalendarDate(arg && arg.date);
+                    var past = ymd ? isPastDateStr(ymd, calendarElTz()) : !!(arg && arg.isPast);
+                    return past ? 'dashboard-cal-day-past' : '';
                 },
-                eventClassNames: function (arg) {
-                    var ymd = String(arg.event.startStr || '').slice(0, 10);
-                    if (isPastDateStr(ymd, calendarElTz())) {
-                        return ['cal-event-past-day'];
+                eventClass: function (arg) {
+                    var ymd = String((arg.event && arg.event.startStr) || '').slice(0, 10);
+                    if (isPastDateStr(ymd, calendarElTz()) || (arg && arg.isPast)) {
+                        return 'crm-fc-event cal-event-past-day';
                     }
-                    return [];
+                    return 'crm-fc-event';
                 },
                 events: async function (fetchInfo, successCallback, failureCallback) {
                     try {
@@ -2241,7 +2273,7 @@
             });
 
             calendarEl.addEventListener('mouseover', function (e) {
-                var eventEl = e.target.closest('.fc-event');
+                var eventEl = e.target.closest('.crm-fc-event');
                 if (!eventEl || !calendarEl.contains(eventEl)) return;
                 var text = eventEl.getAttribute('data-event-tip') || eventEl.getAttribute('title');
                 if (!text) return;
@@ -2249,7 +2281,7 @@
                 showEventTooltip(eventEl, text);
             });
             calendarEl.addEventListener('mouseout', function (e) {
-                var eventEl = e.target.closest('.fc-event');
+                var eventEl = e.target.closest('.crm-fc-event');
                 if (!eventEl) return;
                 if (e.relatedTarget && eventEl.contains(e.relatedTarget)) return;
                 var text = eventEl.getAttribute('data-event-tip');

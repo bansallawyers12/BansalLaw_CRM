@@ -2501,7 +2501,7 @@
         };
     })();
     </script>
-    {{-- Vite: app bundle (notification polling, FullCalendar v6 globals for booking calendar, etc.). broadcasts.js polls HTTP for admin broadcast banners. --}}
+    {{-- Vite: app bundle (notification polling, FullCalendar v7 globals for booking calendar, etc.). broadcasts.js polls HTTP for admin broadcast banners. --}}
     @vite(['resources/js/app.js'])
     <script src="{{ asset('js/broadcasts.js') }}" defer></script>
 

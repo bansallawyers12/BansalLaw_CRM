@@ -1146,7 +1146,7 @@ class BookingAppointmentsController extends Controller
         }
 
         $crmStatusSlug = (string) ($norm['status'] ?? 'pending');
-        /** Badge class: match calendar-v6 getStatusClass() (not Bootstrap “primary” for paid). */
+        /** Badge class: match calendar-v7 getStatusClass() (not Bootstrap “primary” for paid). */
         $statusBadge = match ($crmStatusSlug) {
             'pending' => 'warning',
             'paid' => 'info',
@@ -1505,8 +1505,8 @@ class BookingAppointmentsController extends Controller
         $calendarStaffId = null;
         $canManagePersonalEvents = true;
 
-        // Use FullCalendar v6 version
-        return view('crm.booking.appointments.calendar-v6', compact(
+        // Use FullCalendar v7 version
+        return view('crm.booking.appointments.calendar-v7', compact(
             'type',
             'appointments',
             'calendarTitle',
@@ -1542,7 +1542,7 @@ class BookingAppointmentsController extends Controller
         $canManagePersonalEvents = (int) $viewer->id === (int) $target->id
             || $viewer->hasEffectiveSuperAdminPrivileges();
 
-        return view('crm.booking.appointments.calendar-v6', compact(
+        return view('crm.booking.appointments.calendar-v7', compact(
             'type',
             'appointments',
             'calendarTitle',

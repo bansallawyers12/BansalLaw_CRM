@@ -1,6 +1,6 @@
 /**
- * Remove embedded jQuery 1.9.1 from public/js/app.min.js.
- * CRM layouts load jQuery 3.7.1 from CDN first; app.min.js must not overwrite it.
+ * Remove embedded jQuery from public/js/app.min.js.
+ * CRM layouts load public/js/jquery.min.js (jQuery 4.1.0) first; app.min.js must not overwrite it.
  */
 const fs = require('fs');
 const path = require('path');
@@ -10,17 +10,35 @@ const source = fs.readFileSync(target, 'utf8');
 
 const popperStart = 'function(e,t){"object"==typeof exports&&"undefined"!=typeof module?module.exports=t():"function"==typeof define&&define.amd?define(t):e.Popper=t()}';
 const marker = `}),${popperStart}`;
-const strippedHeader = '/* jQuery removed — use CDN jQuery 3.7.1 loaded before this file */\n';
+const strippedHeader = '/* jQuery removed — pages load public/js/jquery.min.js (jQuery 4.1.0) */\n';
 const hasEmbeddedJqueryBundle = source.trimStart().startsWith('!function(e,t)') && source.includes('S.jQuery=S.$=E');
-const alreadyStripped = source.includes(strippedHeader.trim()) && source.includes('0,' + popperStart) && !hasEmbeddedJqueryBundle;
+const jqueryAlreadyRemoved = source.includes('0,' + popperStart) && !hasEmbeddedJqueryBundle;
 
-if (alreadyStripped) {
-    console.log('app.min.js already has jQuery stripped; nothing to do.');
+function withoutLeadingComments(text) {
+    let rest = text.replace(/^\uFEFF/, '');
+    while (rest.startsWith('/*')) {
+        const end = rest.indexOf('*/');
+        if (end === -1) {
+            break;
+        }
+        rest = rest.slice(end + 2).replace(/^\r?\n/, '');
+    }
+    return rest;
+}
+
+if (jqueryAlreadyRemoved) {
+    const next = strippedHeader + withoutLeadingComments(source);
+    if (source !== next) {
+        fs.writeFileSync(target, next);
+        console.log('Updated app.min.js jQuery header to 4.1.0.');
+    } else {
+        console.log('app.min.js already has jQuery stripped; nothing to do.');
+    }
     process.exit(0);
 }
 
 if (!hasEmbeddedJqueryBundle) {
-    console.error('Could not find embedded jQuery v1.9.1 bundle in app.min.js');
+    console.error('Could not find embedded jQuery bundle in app.min.js');
     process.exit(1);
 }
 

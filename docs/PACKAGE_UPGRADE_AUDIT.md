@@ -25,15 +25,10 @@ This document lists **only** packages that are behind current releases. Packages
 
 ## 1. Frontend — Breaking (major upgrades)
 
-Upgrade these only with a migration plan and regression testing (calendar, tables, jQuery-dependent Blade/JS).
+Upgrade these only with a migration plan and regression testing (tables, jQuery-dependent Blade/JS). FullCalendar is already the single `fullcalendar` 7.1.5 package (classic theme), with `temporal-polyfill` as its peer.
 
 | Package | Installed | Latest | Jump | Notes |
 |---------|-----------|--------|------|-------|
-| `@fullcalendar/core` | 6.1.21 | **7.1.0** | 6 → 7 | Upgrade **all** `@fullcalendar/*` packages together. |
-| `@fullcalendar/daygrid` | 6.1.21 | **7.x** | 6 → 7 | Must match `@fullcalendar/core`. |
-| `@fullcalendar/timegrid` | 6.1.21 | **7.x** | 6 → 7 | Must match `@fullcalendar/core`. |
-| `@fullcalendar/list` | 6.1.21 | **7.x** | 6 → 7 | Must match `@fullcalendar/core`. |
-| `@fullcalendar/interaction` | 6.1.21 | **7.x** | 6 → 7 | Must match `@fullcalendar/core`. |
 | `datatables.net` | 2.3.8 | **3.0.4** | 2 → 3 | Breaking API/CSS; update `datatables.net-bs5` in lockstep. |
 | `datatables.net-bs5` | 2.3.8 | **3.0.4** | 2 → 3 | Bootstrap 5 styling package for DataTables 3. |
 

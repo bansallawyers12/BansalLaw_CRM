@@ -84,21 +84,21 @@ window.updateNotificationBell = function (count, options = {}) {
 
 /*
 |--------------------------------------------------------------------------
-| FullCalendar v6 (single integration path)
+| FullCalendar v7 (single integration path)
 |--------------------------------------------------------------------------
-| Exposes globals for the booking admin calendar only (Blade: calendar-v6).
+| Exposes globals for the booking calendar and the dashboard calendar.
 | Plugins are bundled here — do not load legacy fullcalendar.min.js or jQuery
-| .fullCalendar() anywhere. Page init: calendar-v6 Blade (DOMContentLoaded →
-| waitForFullCalendar). Deferred modules usually run before that handler;
-| polling covers failed builds or script-order edge cases.
+| .fullCalendar() anywhere. Page init waits for window.FullCalendar.
+| temporal-polyfill is a package peer; FullCalendar uses it internally.
 |--------------------------------------------------------------------------
 */
 
-import { Calendar } from '@fullcalendar/core';
-import dayGridPlugin from '@fullcalendar/daygrid';
-import timeGridPlugin from '@fullcalendar/timegrid';
-import interactionPlugin from '@fullcalendar/interaction';
-import listPlugin from '@fullcalendar/list';
+import { Calendar } from 'fullcalendar';
+import dayGridPlugin from 'fullcalendar/daygrid';
+import timeGridPlugin from 'fullcalendar/timegrid';
+import interactionPlugin from 'fullcalendar/interaction';
+import listPlugin from 'fullcalendar/list';
+import themePlugin from 'fullcalendar/themes/classic';
 
 window.FullCalendar = { Calendar };
 window.FullCalendarPlugins = {
@@ -106,4 +106,5 @@ window.FullCalendarPlugins = {
     timeGridPlugin,
     interactionPlugin,
     listPlugin,
+    themePlugin,
 };

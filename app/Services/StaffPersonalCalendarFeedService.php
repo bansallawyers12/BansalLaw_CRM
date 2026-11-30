@@ -1724,10 +1724,9 @@ class StaffPersonalCalendarFeedService
             'start' => $start,
             'end' => $end,
             'allDay' => (bool) ($row['is_all_day'] ?? false),
-            'backgroundColor' => $color,
-            'borderColor' => $color,
-            'textColor' => $textColor,
-            'classNames' => $classNames,
+            'color' => $color,
+            'contrastColor' => $textColor,
+            'className' => implode(' ', $classNames),
             'extendedProps' => $row,
         ];
     }

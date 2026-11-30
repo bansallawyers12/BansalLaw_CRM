@@ -108,7 +108,7 @@ This comprehensive audit inspected **44 major pages, sub-tabs, and operational i
 
 | Page / Surface | Route URI | HTTP Status | Functionality Status | UI Health | Notes & Verification Details |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Interactive Calendar** | `/booking/calendar/ajay` | 200 OK | 🟢 Healthy | 🟢 Healthy | **Resolved:** FullCalendar v6 container and consultant time-slot grid render completely. Default route `/booking/calendar` directly renders 200 OK, top-level `/calendar` redirects 301, and legacy types (`paid`, `education`, `jrp`) redirect 301 to `/booking/calendar/ajay`. |
+| **Interactive Calendar** | `/booking/calendar/ajay` | 200 OK | 🟢 Healthy | 🟢 Healthy | **Resolved:** FullCalendar v7 container and consultant time-slot grid render completely. Default route `/booking/calendar` directly renders 200 OK, top-level `/calendar` redirects 301, and legacy types (`paid`, `education`, `jrp`) redirect 301 to `/booking/calendar/ajay`. |
 | **Appointments Table View** | `/booking/appointments` | 200 OK | 🟢 Healthy | 🟢 Healthy | Tabular schedule of upcoming consultations with client references and payment badges. |
 | **Calendar Sync Dashboard** | `/booking/sync/dashboard`| 200 OK | 🟢 Healthy | 🟢 Healthy | Google / Microsoft 365 calendar synchronization sync monitor and token status indicators. |
 

@@ -10,7 +10,7 @@
 
 **Chosen approach (implemented):** keep **ajay / kunal only**. Deliver Admin default calendar, primary + Other calendars switcher, shared appointment modal on the dashboard, richer booking payload, and agenda status badges.
 
-**As of 2026-09-15:** Eight-calendar restore and full calendar-v6 script extraction were tried, then **reverted**. Active model is ajay/kunal again (legacy type URLs 301 → Ajay). Shared dashboard modal + defaults/switcher remain.
+**As of 2026-09-15:** Eight-calendar restore and full calendar-v7 script extraction were tried, then **reverted**. Active model is ajay/kunal again (legacy type URLs 301 → Ajay). Shared dashboard modal + defaults/switcher remain.
 
 ---
 
@@ -19,7 +19,7 @@
 | Concept | What it is |
 |---|---|
 | **Dashboard calendar** | Widget on `/dashboard` (`x-dashboard.staff-calendar`): glance view of calendar + upcoming agenda list. |
-| **Booking calendar (`calendar-v6`)** | Full ops UI at `/booking/calendar/{type}`: status changes, transfer, reschedule, cancel, stats, legend. |
+| **Booking calendar (`calendar-v7`)** | Full ops UI at `/booking/calendar/{type}`: status changes, transfer, reschedule, cancel, stats, legend. |
 | **Website bookings** | Rows in `booking_appointments`, usually filtered by consultant `calendar_type`. |
 | **Calendar type keys** | Stable string keys (`paid`, `jrp`, `ajay`, …) that choose which consultant/feed a staff member sees. |
 | **Default calendar for staff** | Which type opens first for that staff (Admin override → name/email hint → fallback). |
@@ -36,12 +36,12 @@
 |---|---|
 | Dashboard | `resources/views/crm/dashboard.blade.php` + `components/dashboard/staff-calendar.blade.php` + `public/js/dashboard-calendar.js` + styles in `public/css/dashboard.css` |
 | Dashboard feed | `GET /dashboard/calendar-events` → `DashboardController::calendarEvents` → `StaffPersonalCalendarFeedService` (bookings + hearings + deadlines + personal events) |
-| Booking calendar | `calendar-v6.blade.php`; routes allow **`ajay` and `kunal` only** |
+| Booking calendar | `calendar-v7.blade.php`; routes allow **`ajay` and `kunal` only** |
 | Config | `config/booking_calendar.php` maps only `ajay` / `kunal` consultant IDs; comment says legal CRM calendars are ajay/kunal only |
 | Staff ↔ type | `bookingCalendarTypeForStaff()` returns `ajay` / `kunal` (consultant table or first-name hint), else `null` — **no** `defaultTypeForStaff()`, **no** `CALENDAR_TYPES`, **no** `STAFF_CALENDAR_HINTS` |
 | Admin Console | `can_access_personal_calendar` only — **no** `default_calendar_type` column/UI |
 | Click on dashboard event | `showEventDetail` → reminder modal or **simple read-only detail** — **not** booking appointment manage modal |
-| Booking appointment modal | Large **inline script** inside `calendar-v6.blade.php` (`#eventModal`) — not extracted to shared JS/partial used by dashboard |
+| Booking appointment modal | Large **inline script** inside `calendar-v7.blade.php` (`#eventModal`) — not extracted to shared JS/partial used by dashboard |
 | Cancelled / no-show on dashboard feed | Hidden (`whereNotIn('status', ['cancelled', 'no_show'])`) — matches source doc intent |
 | Stats on dashboard | Today / Week / **Overdue** (not “Upcoming” alone) |
 | Agenda layout | Time + type chip + title; **no** status badge on the right |
@@ -63,7 +63,7 @@
 | 7 | `StaffController` store/update validates calendar keys | **Missing** | No validation for default calendar type. |
 | 8 | Dashboard primary + “Other calendars” switcher (in-page refetch) | **Missing** | Super Admin has My/All/Individual **staff** filter, not website calendar-type pills. |
 | 9 | Booking calendar same switcher navigating `/booking/calendar/{type}` for all 8 | **Missing** | Nav is ajay/kunal (+ staff personal calendars). |
-| 10 | Shared modal partial `event-modals.blade.php` | **Missing** | Modal lives inline in `calendar-v6`. |
+| 10 | Shared modal partial `event-modals.blade.php` | **Missing** | Modal lives inline in `calendar-v7`. |
 | 11 | `public/js/booking-appointment-modal.js` | **Missing** | File does not exist. |
 | 12 | `public/css/booking-appointment-modal.css` | **Missing** | File does not exist. |
 | 13 | `DashboardController::bookingConsultantsForModal()` → `window.consultantsData` | **Missing** | Not in DashboardController / dashboard view. |
@@ -82,7 +82,7 @@
 - Separate dashboard vs booking calendar pages (do not merge).
 - Dashboard feed hides cancelled/no-show; booking calendar can show them.
 - Dashboard has agenda sidebar; booking calendar does not.
-- Core files that exist and should be extended: feed service, dashboard JS/component, `calendar-v6`, Admin staff form, Staff model.
+- Core files that exist and should be extended: feed service, dashboard JS/component, `calendar-v7`, Admin staff form, Staff model.
 
 ---
 
@@ -124,7 +124,7 @@ This plan assumes the source doc is the **desired end state** (eight types). Adj
 3. Replace hardcoded `['ajay','kunal']` allow-lists in:
    - `routes/booking_admin.php` (`whereIn('type', …)`)  
    - `BookingAppointmentsController` (`$validTypes`, validation `in:…`)  
-   - `calendar-v6` nav / fallback loops  
+   - `calendar-v7` nav / fallback loops  
 4. Update or remove legacy redirects once new routes are live.  
 5. Add/adjust feature tests for routing (replace or extend `BookingLegacyCalendarRedirectTest`).
 
@@ -157,20 +157,20 @@ This plan assumes the source doc is the **desired end state** (eight types). Adj
 
 **Booking calendar**
 
-1. Same primary + dropdown pattern in `calendar-v6`.  
+1. Same primary + dropdown pattern in `calendar-v7`.  
 2. Dropdown items link to `/booking/calendar/{type}`.  
 3. Ensure titles/stats/legend still work per type.
 
 ### Phase 5 — Feed payload for modal
 
 1. Extend `payloadFromBookingAppointment()` with fields the manage modal needs, e.g.:
-   - `consultant_id`, payment fields, language, cancel reason, reschedule fields, encoded appointment id, etc. (match what calendar-v6 already puts on FullCalendar events).  
+   - `consultant_id`, payment fields, language, cancel reason, reschedule fields, encoded appointment id, etc. (match what calendar-v7 already puts on FullCalendar events).  
 2. Confirm dashboard feed still hides cancelled/no-show; booking feed keeps showing them.  
 3. Decide whether dashboard type filter shows **only** website bookings for that type, or mixed personal items + filtered bookings.
 
 ### Phase 6 — Shared appointment modal
 
-1. Extract markup from `calendar-v6` `#eventModal` into  
+1. Extract markup from `calendar-v7` `#eventModal` into  
    `resources/views/crm/booking/appointments/partials/event-modals.blade.php`.  
 2. Extract actions into `public/js/booking-appointment-modal.js`.  
 3. Extract contrast styles into `public/css/booking-appointment-modal.css`; load from the partial.  
@@ -207,7 +207,7 @@ This plan assumes the source doc is the **desired end state** (eight types). Adj
 ### Phase 9 — Optional follow-ups (explicitly later)
 
 1. One shared appointments query for both UIs.  
-2. Remove remaining inline modal script from `calendar-v6`; only shared JS.  
+2. Remove remaining inline modal script from `calendar-v7`; only shared JS.  
 3. Persist last-selected type in session/localStorage after “Other calendars”.
 
 ---
@@ -220,7 +220,7 @@ This plan assumes the source doc is the **desired end state** (eight types). Adj
 | DB | new migration `*_add_default_calendar_type_to_staff_table.php`, `app/Models/Staff.php` |
 | Admin | `StaffController.php`, staff create/edit/view, `partials/default-calendar-type.blade.php` |
 | Routes | `routes/booking_admin.php` (allow-list + redirects) |
-| Booking UI | `BookingAppointmentsController.php`, `calendar-v6.blade.php` |
+| Booking UI | `BookingAppointmentsController.php`, `calendar-v7.blade.php` |
 | Dashboard | `DashboardController.php`, `staff-calendar.blade.php`, `dashboard-calendar.js`, `dashboard.css` (or new `dashboard-calendar.css`), `dashboard.blade.php` |
 | Shared modal | `partials/event-modals.blade.php`, `public/js/booking-appointment-modal.js`, `public/css/booking-appointment-modal.css` |
 | Tests | extend `tests/Unit/StaffPersonalCalendarFeedServiceTest.php`; routing/feature tests for types |

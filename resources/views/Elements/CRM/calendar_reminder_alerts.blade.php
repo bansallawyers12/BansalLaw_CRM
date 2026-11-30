@@ -1,4 +1,4 @@
-{{-- Global personal-calendar reminder alert: polls on every CRM page (same UX as calendar-v6). --}}
+{{-- Global personal-calendar reminder alert: polls on every CRM page (same UX as calendar-v7). --}}
 @php
     $_calReminderStaff = auth('admin')->user();
     $_calReminderEnabled = (bool) config('booking_calendar.reminder_popup_enabled')
