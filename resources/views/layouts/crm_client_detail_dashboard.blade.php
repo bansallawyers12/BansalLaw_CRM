@@ -692,11 +692,11 @@
     <div id="app">
         <div class="main-wrapper main-wrapper-1">
             <div class="navbar-bg"></div>
-            @include('../Elements/CRM/header_client_detail')
-            @include('../Elements/CRM/matter_reopen_alerts')
-            @include('../Elements/CRM/calendar_reminder_alerts')
+            @include('Elements.CRM.header_client_detail')
+            @include('Elements.CRM.matter_reopen_alerts')
+            @include('Elements.CRM.calendar_reminder_alerts')
             @yield('content')
-            @include('../Elements/CRM/footer_client_detail')
+            @include('Elements.CRM.footer_client_detail')
         </div>
     </div>
 
@@ -774,6 +774,7 @@
     <script src="{{ asset('js/custom-form-validation.js') }}?v={{ file_exists(public_path('js/custom-form-validation.js')) ? filemtime(public_path('js/custom-form-validation.js')) : 1 }}"></script>
     @include('components.bootstrap5-scripts')
     <script src="{{asset('js/bootstrap5-jquery-compat.js')}}"></script>
+    @include('components.feather-nicescroll-scripts')
     <script src="{{asset('js/scripts.js')}}"></script>
     @include('components.crm-notify-scripts')
     @include('components.sweetalert2-scripts')

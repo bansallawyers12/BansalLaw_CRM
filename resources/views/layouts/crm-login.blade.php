@@ -63,6 +63,7 @@ body.crm-login-page::-webkit-scrollbar {
 	<script src="{{ asset('js/jquery.min.js') }}"></script>
 	@include('components.bootstrap5-scripts')
 	<script src="{{asset('js/bootstrap5-jquery-compat.js')}}"></script>
+	@include('components.feather-nicescroll-scripts')
 	<script src="{{asset('js/scripts.js')}}"></script>
 	@include('components.crm-notify-scripts')
 	@include('components.sweetalert2-scripts')
