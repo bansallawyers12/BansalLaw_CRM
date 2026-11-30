@@ -367,10 +367,31 @@
                 ];
                 $showPaymentInstructions = $invoice_payment_summary['show_payment_instructions'] ?? true;
             @endphp
-            <div class="totals-row">
-                <span class="totals-label">Subtotal (ex GST):</span>
-                <span class="totals-value">${{ number_format($displayGross, 2) }}</span>
-            </div>
+            @php
+                $feeDiscount = \App\Support\InvoiceTimesheetLine::pdfFeeAndDiscount(
+                    collect($invoice_charge_groups ?? [])->flatMap(fn ($group) => $group['lines'] ?? [])
+                );
+                $showDiscountBreakdown = ($feeDiscount['discount_ex_gst'] ?? 0) > 0.009;
+            @endphp
+            @if($showDiscountBreakdown)
+                <div class="totals-row">
+                    <span class="totals-label">Total fees (ex GST):</span>
+                    <span class="totals-value">${{ number_format($displayGross + $feeDiscount['discount_ex_gst'], 2) }}</span>
+                </div>
+                <div class="totals-row">
+                    <span class="totals-label">Less: discount (ex GST):</span>
+                    <span class="totals-value">${{ number_format($feeDiscount['discount_ex_gst'], 2) }}</span>
+                </div>
+                <div class="totals-row">
+                    <span class="totals-label">Balance (ex GST):</span>
+                    <span class="totals-value">${{ number_format($displayGross, 2) }}</span>
+                </div>
+            @else
+                <div class="totals-row">
+                    <span class="totals-label">Subtotal (ex GST):</span>
+                    <span class="totals-value">${{ number_format($displayGross, 2) }}</span>
+                </div>
+            @endif
             <div class="totals-row">
                 <span class="totals-label">GST:</span>
                 <span class="totals-value">${{ number_format($displayGST, 2) }}</span>

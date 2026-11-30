@@ -173,4 +173,32 @@ class InvoiceTimesheetLineTest extends TestCase
         $this->assertSame(540.0, $totals['gst']);
         $this->assertSame(5940.0, $totals['incl_gst']);
     }
+
+    public function test_pdf_fee_and_discount_splits_ex_gst_before_balance(): void
+    {
+        $lines = [
+            (object) [
+                'payment_type' => 'Professional Fees',
+                'amount_ex_gst' => 5500,
+                'line_gst' => 550,
+                'withdraw_amount' => 6050,
+            ],
+            (object) [
+                'payment_type' => 'Discount',
+                'amount_ex_gst' => 4500,
+                'line_gst' => 450,
+                'withdraw_amount' => 4950,
+            ],
+        ];
+
+        $split = InvoiceTimesheetLine::pdfFeeAndDiscount($lines);
+        $totals = InvoiceTimesheetLine::pdfTotals($lines);
+
+        $this->assertSame(5500.0, $split['fees_ex_gst']);
+        $this->assertSame(4500.0, $split['discount_ex_gst']);
+        $this->assertSame(1000.0, $split['balance_ex_gst']);
+        $this->assertSame($totals['ex_gst'], $split['balance_ex_gst']);
+        $this->assertSame(100.0, $totals['gst']);
+        $this->assertSame(1100.0, $totals['incl_gst']);
+    }
 }

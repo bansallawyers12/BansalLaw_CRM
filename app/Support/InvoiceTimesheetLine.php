@@ -296,30 +296,83 @@ class InvoiceTimesheetLine
 
         foreach ($lines as $line) {
             $sign = (($line->payment_type ?? '') === 'Discount') ? -1.0 : 1.0;
-            $withdraw = (float) ($line->withdraw_amount ?? 0);
-            $hasEx = $line->amount_ex_gst !== null && $line->amount_ex_gst !== '';
-
-            if ($hasEx) {
-                $ex += $sign * (float) $line->amount_ex_gst;
-                $gst += $sign * (float) ($line->line_gst ?? 0);
-                $incl += $sign * $withdraw;
-                continue;
-            }
-
-            if (($line->gst_included ?? '') === 'Yes') {
-                $lineGst = self::roundMoney($withdraw / 11);
-                $ex += $sign * ($withdraw - $lineGst);
-                $gst += $sign * $lineGst;
-            } else {
-                $ex += $sign * $withdraw;
-            }
-            $incl += $sign * $withdraw;
+            $parts = self::unsignedLineAmounts($line);
+            $ex += $sign * $parts['ex'];
+            $gst += $sign * $parts['gst'];
+            $incl += $sign * $parts['incl'];
         }
 
         return [
             'ex_gst' => self::roundMoney($ex),
             'gst' => self::roundMoney($gst),
             'incl_gst' => self::roundMoney($incl),
+        ];
+    }
+
+    /**
+     * Ex-GST split for the invoice footer. Discount is a positive amount to show as "Less".
+     * Balance equals pdfTotals() ex_gst when discount amounts are stored as positives.
+     *
+     * @param  iterable<int, object>  $lines
+     * @return array{fees_ex_gst: float, discount_ex_gst: float, balance_ex_gst: float}
+     */
+    public static function pdfFeeAndDiscount(iterable $lines): array
+    {
+        $fees = 0.0;
+        $discount = 0.0;
+
+        foreach ($lines as $line) {
+            $parts = self::unsignedLineAmounts($line);
+            if (($line->payment_type ?? '') === 'Discount') {
+                $discount += abs($parts['ex']);
+            } else {
+                $fees += $parts['ex'];
+            }
+        }
+
+        $fees = self::roundMoney($fees);
+        $discount = self::roundMoney($discount);
+
+        return [
+            'fees_ex_gst' => $fees,
+            'discount_ex_gst' => $discount,
+            'balance_ex_gst' => self::roundMoney($fees - $discount),
+        ];
+    }
+
+    /**
+     * Unsigned ex-GST, GST and inclusive amounts for one line.
+     * Discount lines stay positive; callers apply the sign.
+     *
+     * @return array{ex: float, gst: float, incl: float}
+     */
+    private static function unsignedLineAmounts(object $line): array
+    {
+        $withdraw = (float) ($line->withdraw_amount ?? 0);
+        $hasEx = isset($line->amount_ex_gst) && $line->amount_ex_gst !== null && $line->amount_ex_gst !== '';
+
+        if ($hasEx) {
+            return [
+                'ex' => (float) $line->amount_ex_gst,
+                'gst' => (float) ($line->line_gst ?? 0),
+                'incl' => $withdraw,
+            ];
+        }
+
+        if (($line->gst_included ?? '') === 'Yes') {
+            $lineGst = self::roundMoney($withdraw / 11);
+
+            return [
+                'ex' => $withdraw - $lineGst,
+                'gst' => $lineGst,
+                'incl' => $withdraw,
+            ];
+        }
+
+        return [
+            'ex' => $withdraw,
+            'gst' => 0.0,
+            'incl' => $withdraw,
         ];
     }
 

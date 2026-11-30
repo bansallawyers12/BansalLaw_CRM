@@ -702,6 +702,8 @@
         var totalEx = 0;
         var totalGst = 0;
         var totalIncl = 0;
+        var feesEx = 0;
+        var discountEx = 0;
         var $form = ($preferredForm && $preferredForm.length)
             ? $preferredForm
             : $('.productitem_invoice').filter(function() {
@@ -735,7 +737,13 @@
                 recalcInvoiceTimesheetRow($row, {
                     keepGst: manualGst && existingGst !== '' && invoiceMoney(existingGst) > 0
                 });
-                totalEx += sign * invoiceMoney($row.find('.invoice-amount-ex-gst').val());
+                var lineEx = invoiceMoney($row.find('.invoice-amount-ex-gst').val());
+                if (sign < 0) {
+                    discountEx += Math.abs(lineEx);
+                } else {
+                    feesEx += lineEx;
+                }
+                totalEx += sign * lineEx;
                 totalGst += sign * invoiceMoney($row.find('.invoice-line-gst').val());
                 totalIncl += sign * invoiceMoney($row.find('.withdraw_amount_invoice_per_row').val());
                 return;
@@ -747,6 +755,16 @@
         });
 
         var $scope = $form.length ? $form : $(document);
+        var hasDiscount = discountEx > 0.009;
+        $scope.find('.invoice-totals-fees-row').toggle(hasDiscount);
+        $scope.find('.invoice-totals-discount-row').toggle(hasDiscount);
+        $scope.find('.total_invoice_fees_ex_gst').text('$' + feesEx.toFixed(2));
+        $scope.find('.total_invoice_discount_ex_gst').text('$' + discountEx.toFixed(2));
+        $scope.find('.invoice-totals-balance-label').html(
+            hasDiscount
+                ? 'Balance <small class="text-muted">(ex GST)</small>'
+                : 'Subtotal <small class="text-muted">(ex GST)</small>'
+        );
         $scope.find('.total_invoice_ex_gst').text('$' + totalEx.toFixed(2));
         $scope.find('.total_invoice_gst').text('$' + totalGst.toFixed(2));
         $scope.find('.total_withdraw_amount_all_rows_invoice').text('$' + totalIncl.toFixed(2));
