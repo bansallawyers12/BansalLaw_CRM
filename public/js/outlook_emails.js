@@ -8460,6 +8460,7 @@ function crmInitOutlookEmailsInterface() {
                     initOption.name = (assignClientSelect.options[0].textContent || '').trim();
                 }
                 showAssignSelectedClientCard(initOption);
+                setAssignResolvedClientId(initClientId);
                 loadAssignMattersForClient(initClientId, extractMatterRefFromTomSelectValue(initVal));
             } else {
                 clearAssignSelectedClientCard();

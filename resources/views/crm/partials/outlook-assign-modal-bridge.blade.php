@@ -66,6 +66,13 @@
             var emailLogId = emailLogInput ? parseInt(emailLogInput.value, 10) : 0;
             var clientId = readResolvedClientId();
             if (!emailLogId || !clientId) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                if (typeof crmToast === 'function') {
+                    crmToast(!clientId
+                        ? 'Please select a client.'
+                        : 'Select an email first.', 'warning');
+                }
                 return;
             }
 
