@@ -1002,7 +1002,7 @@
 
 @if($canSyncInbox || $canUnlinkSyncedEmail)
 {{-- data-bs-focus=false: Tom Select results render on body; focus-trap would steal clicks from options --}}
-<div class="modal fade assign-email-modal outlook-ui-modal-wrapper" id="assignSyncedEmailModal" tabindex="-1" role="dialog" aria-labelledby="assignSyncedEmailModalLabel" aria-hidden="true" data-bs-focus="false">
+<div class="modal fade assign-email-modal outlook-ui-modal-wrapper" id="assignSyncedEmailModal" tabindex="-1" role="dialog" aria-labelledby="assignSyncedEmailModalLabel" aria-hidden="true" data-bs-focus="false" data-assign-email-url="{{ url('/clients/synced-emails/assign') }}">
     <div class="modal-dialog modal-dialog-centered assign-email-modal__dialog" role="document">
         <div class="modal-content assign-email-modal__content outlook-ui-modal">
             <div class="modal-header assign-email-modal__header outlook-ui-modal__header">
@@ -1179,5 +1179,5 @@ window.__CRM_COMPOSE_MAX_ATTACHMENT_BYTES__ = {{ (int) config('crm.compose_max_t
 </script>
 @endif
 <script src="{{ asset('js/crm/emails/matter-context.js') }}?v={{ @filemtime(public_path('js/crm/emails/matter-context.js')) ?: time() }}"></script>
-<script src="{{ asset('js/outlook_emails.js') }}?v={{ @filemtime(public_path('js/outlook_emails.js')) ?: time() }}"></script>
 @include('crm.partials.outlook-assign-modal-bridge')
+<script src="{{ asset('js/outlook_emails.js') }}?v={{ @filemtime(public_path('js/outlook_emails.js')) ?: time() }}"></script>

@@ -1,49 +1,93 @@
-{{-- Assign bridge: works when matter field is hidden for leads with no matters (even if cached outlook_emails.js lags). --}}
+{{-- crm-assign-bridge-v4: matterless assign when production still caches legacy outlook_emails.js --}}
 <script>
 (function () {
-    function assignModalAllowsWithoutMatter() {
+    var BRIDGE_FLAG = 'assignBridgeV4';
+
+    function matterlessAssignMode() {
         var modal = document.getElementById('assignSyncedEmailModal');
         if (modal && modal.dataset.allowWithoutMatter === '1') {
             return true;
-        }
-        var matterField = document.getElementById('assignMatterField');
-        if (matterField && !matterField.hidden) {
-            return false;
         }
         var hint = document.getElementById('assignClientHint');
         if (hint && hint.textContent && hint.textContent.indexOf('assign without a matter') !== -1) {
             return true;
         }
+        var matterField = document.getElementById('assignMatterField');
+        var clientCard = document.getElementById('assignSelectedClient');
+        if (matterField && matterField.hidden && clientCard && !clientCard.hidden) {
+            return true;
+        }
         return false;
     }
 
-    function readResolvedClientId() {
-        var hidden = document.getElementById('assignResolvedClientId');
-        if (hidden && hidden.value) {
-            var fromHidden = parseInt(hidden.value, 10);
-            if (!isNaN(fromHidden) && fromHidden > 0) {
-                return fromHidden;
+    function extractClientIdFromTomSelectValue(value, ts) {
+        if (!value) {
+            return null;
+        }
+        var opt = ts && ts.options ? (ts.options[value] || null) : null;
+        if (opt && opt.cid != null && opt.cid !== '') {
+            var fromCid = parseInt(opt.cid, 10);
+            if (!isNaN(fromCid) && fromCid > 0) {
+                return fromCid;
             }
         }
-        var card = document.getElementById('assignSelectedClient');
-        if (card && !card.hidden && card.dataset && card.dataset.clientId) {
-            var fromCard = parseInt(card.dataset.clientId, 10);
-            if (!isNaN(fromCard) && fromCard > 0) {
-                return fromCard;
-            }
-        }
-        var select = document.getElementById('assignClientId');
-        if (select && select.tomselect) {
-            var value = select.tomselect.getValue();
-            var opt = select.tomselect.options[value] || {};
-            if (opt.cid != null && opt.cid !== '') {
-                var fromOpt = parseInt(opt.cid, 10);
-                if (!isNaN(fromOpt) && fromOpt > 0) {
-                    return fromOpt;
-                }
+        var trimmed = String(value).trim();
+        if (/^\d+$/.test(trimmed)) {
+            var numeric = parseInt(trimmed, 10);
+            if (!isNaN(numeric) && numeric > 0) {
+                return numeric;
             }
         }
         return null;
+    }
+
+    function syncResolvedClientIdFromUi() {
+        var hidden = document.getElementById('assignResolvedClientId');
+        var select = document.getElementById('assignClientId');
+        var card = document.getElementById('assignSelectedClient');
+        var ts = select && select.tomselect ? select.tomselect : null;
+        var resolved = null;
+
+        if (hidden && hidden.value) {
+            var fromHidden = parseInt(hidden.value, 10);
+            if (!isNaN(fromHidden) && fromHidden > 0) {
+                resolved = fromHidden;
+            }
+        }
+        if (!resolved && card && card.dataset && card.dataset.clientId) {
+            var fromCard = parseInt(card.dataset.clientId, 10);
+            if (!isNaN(fromCard) && fromCard > 0) {
+                resolved = fromCard;
+            }
+        }
+        if (!resolved && ts) {
+            var tsValue = ts.getValue();
+            resolved = extractClientIdFromTomSelectValue(tsValue, ts);
+            if (!resolved && select && select.value) {
+                resolved = extractClientIdFromTomSelectValue(select.value, ts);
+            }
+        }
+
+        if (resolved && hidden) {
+            hidden.value = String(resolved);
+        }
+        if (resolved && card) {
+            card.dataset.clientId = String(resolved);
+        }
+        return resolved;
+    }
+
+    function readResolvedClientId() {
+        return syncResolvedClientIdFromUi();
+    }
+
+    function assignPostUrl() {
+        var modal = document.getElementById('assignSyncedEmailModal');
+        if (modal && modal.getAttribute('data-assign-email-url')) {
+            return modal.getAttribute('data-assign-email-url');
+        }
+        var container = document.getElementById('outlookContainer');
+        return container ? container.getAttribute('data-assign-email-url') : '';
     }
 
     function csrfToken() {
@@ -51,39 +95,45 @@
         return meta ? meta.getAttribute('content') : '';
     }
 
-    function attachAssignBridge() {
+    function bindAssignBridge() {
         var btn = document.getElementById('assignEmailConfirmBtn');
-        if (!btn || btn.dataset.assignBridgeV3 === '1') {
+        if (!btn || btn.dataset[BRIDGE_FLAG] === '1') {
             return;
         }
-        btn.dataset.assignBridgeV3 = '1';
+        btn.dataset[BRIDGE_FLAG] = '1';
 
         btn.addEventListener('click', function (event) {
-            if (!assignModalAllowsWithoutMatter()) {
-                return;
-            }
-            var emailLogInput = document.getElementById('assignEmailLogId');
-            var emailLogId = emailLogInput ? parseInt(emailLogInput.value, 10) : 0;
-            var clientId = readResolvedClientId();
-            if (!emailLogId || !clientId) {
-                event.preventDefault();
-                event.stopImmediatePropagation();
-                if (typeof crmToast === 'function') {
-                    crmToast(!clientId
-                        ? 'Please select a client.'
-                        : 'Select an email first.', 'warning');
-                }
-                return;
-            }
-
-            var container = document.getElementById('outlookContainer');
-            var assignUrl = container ? container.getAttribute('data-assign-email-url') : '';
-            if (!assignUrl) {
+            if (!matterlessAssignMode()) {
                 return;
             }
 
             event.preventDefault();
             event.stopImmediatePropagation();
+
+            var emailLogInput = document.getElementById('assignEmailLogId');
+            var emailLogId = emailLogInput ? parseInt(emailLogInput.value, 10) : 0;
+            var clientId = readResolvedClientId();
+
+            if (!emailLogId) {
+                if (typeof crmToast === 'function') {
+                    crmToast('Select an email first.', 'warning');
+                }
+                return;
+            }
+            if (!clientId) {
+                if (typeof crmToast === 'function') {
+                    crmToast('Please select a client.', 'warning');
+                }
+                return;
+            }
+
+            var assignUrl = assignPostUrl();
+            if (!assignUrl) {
+                if (typeof crmToast === 'function') {
+                    crmToast('Assign action is not available for your account.', 'error');
+                }
+                return;
+            }
 
             btn.disabled = true;
             var originalHtml = btn.innerHTML;
@@ -145,10 +195,27 @@
         }, true);
     }
 
+    function wireModalSync() {
+        var modal = document.getElementById('assignSyncedEmailModal');
+        if (!modal || modal.dataset.assignBridgeModalV4 === '1') {
+            return;
+        }
+        modal.dataset.assignBridgeModalV4 = '1';
+        modal.addEventListener('shown.bs.modal', function () {
+            syncResolvedClientIdFromUi();
+            bindAssignBridge();
+        });
+    }
+
+    function boot() {
+        wireModalSync();
+        bindAssignBridge();
+    }
+
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', attachAssignBridge);
+        document.addEventListener('DOMContentLoaded', boot);
     } else {
-        attachAssignBridge();
+        boot();
     }
 })();
 </script>
