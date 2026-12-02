@@ -268,9 +268,12 @@ class SyncedEmailController extends Controller
             Log::warning('Failed to pre-fetch unassigned emails initial data', ['error' => $e->getMessage()]);
         }
 
-        return view('crm.unassigned_emails.index', [
-            'initialData' => $initialData,
-        ]);
+        return response()
+            ->view('crm.unassigned_emails.index', [
+                'initialData' => $initialData,
+            ])
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, private')
+            ->header('Pragma', 'no-cache');
     }
 
     public function autoAssignmentReviewIndex()

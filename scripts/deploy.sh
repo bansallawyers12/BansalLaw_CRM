@@ -76,6 +76,11 @@ rsync -a --delete \
   --exclude='bootstrap/cache/' \
   "$SOURCE_DIR/" "$PROJECT_DIR/"
 
+# Ensure mail UI cache-bust id exists (CodeBuild writes public/crm-build-id.txt).
+if [ ! -s "$PROJECT_DIR/public/crm-build-id.txt" ]; then
+  echo "unknown-$(date -u +%Y%m%d%H%M%S)" > "$PROJECT_DIR/public/crm-build-id.txt"
+fi
+
 # ── [3/11] Ownership ────────────────────────────────────────────────
 echo "[3/11] Fixing ownership..."
 chown -R "$APP_USER:$WEB_USER" "$PROJECT_DIR"

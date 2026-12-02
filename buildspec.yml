@@ -31,6 +31,8 @@ phases:
       - composer install --no-interaction --no-dev --optimize-autoloader --ignore-platform-reqs --no-scripts
       - npm ci
       - npm run build
+      # Bust CDN/browser caches that ignore ?v= on /js/*. Exposed in Blade + outlook_emails URL.
+      - git rev-parse --short HEAD > public/crm-build-id.txt
       # npm run dev — local Vite only; never enable here (process does not exit)
 
   build:

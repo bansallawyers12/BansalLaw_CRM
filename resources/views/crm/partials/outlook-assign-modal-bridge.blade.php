@@ -1,7 +1,8 @@
-{{-- crm-assign-bridge-v4: matterless assign when production still caches legacy outlook_emails.js --}}
+{{-- crm-assign-bridge-v5 {{ $crmEmailUiBuild ?? 'local' }}: live CDN often caches old outlook_emails.js --}}
 <script>
 (function () {
-    var BRIDGE_FLAG = 'assignBridgeV4';
+    var BRIDGE_BUILD = @json($crmEmailUiBuild ?? 'local');
+    var GLOBAL_FLAG = 'crmAssignBridgeV5';
 
     function matterlessAssignMode() {
         var modal = document.getElementById('assignSyncedEmailModal');
@@ -95,121 +96,126 @@
         return meta ? meta.getAttribute('content') : '';
     }
 
-    function bindAssignBridge() {
-        var btn = document.getElementById('assignEmailConfirmBtn');
-        if (!btn || btn.dataset[BRIDGE_FLAG] === '1') {
+    function handleMatterlessAssignClick(event) {
+        var target = event.target;
+        var btn = target && target.closest ? target.closest('#assignEmailConfirmBtn') : null;
+        if (!btn || btn.disabled) {
             return;
         }
-        btn.dataset[BRIDGE_FLAG] = '1';
+        if (!matterlessAssignMode()) {
+            return;
+        }
 
-        btn.addEventListener('click', function (event) {
-            if (!matterlessAssignMode()) {
-                return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        var emailLogInput = document.getElementById('assignEmailLogId');
+        var emailLogId = emailLogInput ? parseInt(emailLogInput.value, 10) : 0;
+        var clientId = readResolvedClientId();
+
+        if (!emailLogId) {
+            if (typeof crmToast === 'function') {
+                crmToast('Select an email first.', 'warning');
             }
-
-            event.preventDefault();
-            event.stopImmediatePropagation();
-
-            var emailLogInput = document.getElementById('assignEmailLogId');
-            var emailLogId = emailLogInput ? parseInt(emailLogInput.value, 10) : 0;
-            var clientId = readResolvedClientId();
-
-            if (!emailLogId) {
-                if (typeof crmToast === 'function') {
-                    crmToast('Select an email first.', 'warning');
-                }
-                return;
+            return;
+        }
+        if (!clientId) {
+            if (typeof crmToast === 'function') {
+                crmToast('Please select a client.', 'warning');
             }
-            if (!clientId) {
-                if (typeof crmToast === 'function') {
-                    crmToast('Please select a client.', 'warning');
-                }
-                return;
+            return;
+        }
+
+        var assignUrl = assignPostUrl();
+        if (!assignUrl) {
+            if (typeof crmToast === 'function') {
+                crmToast('Assign action is not available for your account.', 'error');
             }
+            return;
+        }
 
-            var assignUrl = assignPostUrl();
-            if (!assignUrl) {
-                if (typeof crmToast === 'function') {
-                    crmToast('Assign action is not available for your account.', 'error');
-                }
-                return;
-            }
+        btn.disabled = true;
+        var originalHtml = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Assigning...';
 
-            btn.disabled = true;
-            var originalHtml = btn.innerHTML;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Assigning...';
-
-            fetch(assignUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': csrfToken(),
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                credentials: 'same-origin',
-                body: JSON.stringify({
-                    email_log_id: emailLogId,
-                    client_id: clientId,
-                    client_matter_id: 0
-                })
-            }).then(function (response) {
-                return response.json().catch(function () {
-                    return {};
-                }).then(function (data) {
-                    return { ok: response.ok, data: data };
-                });
-            }).then(function (result) {
-                if (result.ok && result.data && result.data.success) {
-                    if (typeof crmToast === 'function') {
-                        crmToast(result.data.message || 'Email assigned successfully.', 'success');
-                    }
-                    var modalEl = document.getElementById('assignSyncedEmailModal');
-                    if (modalEl && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
-                        var instance = bootstrap.Modal.getInstance(modalEl);
-                        if (instance) {
-                            instance.hide();
-                        }
-                    }
-                    if (typeof window.crmAfterUnassignedEmailAssigned === 'function') {
-                        window.crmAfterUnassignedEmailAssigned(emailLogId);
-                    } else {
-                        window.location.reload();
-                    }
-                    return;
-                }
-                var message = (result.data && result.data.message)
-                    ? result.data.message
-                    : 'Could not assign this email.';
-                if (typeof crmToast === 'function') {
-                    crmToast(message, 'warning');
-                }
-            }).catch(function () {
-                if (typeof crmToast === 'function') {
-                    crmToast('Could not assign this email. Try again.', 'error');
-                }
-            }).finally(function () {
-                btn.disabled = false;
-                btn.innerHTML = originalHtml;
+        fetch(assignUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken(),
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify({
+                email_log_id: emailLogId,
+                client_id: clientId,
+                client_matter_id: 0
+            })
+        }).then(function (response) {
+            return response.json().catch(function () {
+                return {};
+            }).then(function (data) {
+                return { ok: response.ok, data: data };
             });
-        }, true);
+        }).then(function (result) {
+            if (result.ok && result.data && result.data.success) {
+                if (typeof crmToast === 'function') {
+                    crmToast(result.data.message || 'Email assigned successfully.', 'success');
+                }
+                var modalEl = document.getElementById('assignSyncedEmailModal');
+                if (modalEl && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                    var instance = bootstrap.Modal.getInstance(modalEl);
+                    if (instance) {
+                        instance.hide();
+                    }
+                }
+                if (typeof window.crmAfterUnassignedEmailAssigned === 'function') {
+                    window.crmAfterUnassignedEmailAssigned(emailLogId);
+                } else {
+                    window.location.reload();
+                }
+                return;
+            }
+            var message = (result.data && result.data.message)
+                ? result.data.message
+                : 'Could not assign this email.';
+            if (typeof crmToast === 'function') {
+                crmToast(message, 'warning');
+            }
+        }).catch(function () {
+            if (typeof crmToast === 'function') {
+                crmToast('Could not assign this email. Try again.', 'error');
+            }
+        }).finally(function () {
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
+        });
+    }
+
+    function installDocumentCaptureBridge() {
+        var root = document.documentElement;
+        if (!root || root.dataset[GLOBAL_FLAG] === BRIDGE_BUILD) {
+            return;
+        }
+        root.dataset[GLOBAL_FLAG] = BRIDGE_BUILD;
+        document.addEventListener('click', handleMatterlessAssignClick, true);
     }
 
     function wireModalSync() {
         var modal = document.getElementById('assignSyncedEmailModal');
-        if (!modal || modal.dataset.assignBridgeModalV4 === '1') {
+        if (!modal || modal.dataset.assignBridgeModalV5 === '1') {
             return;
         }
-        modal.dataset.assignBridgeModalV4 = '1';
+        modal.dataset.assignBridgeModalV5 = '1';
         modal.addEventListener('shown.bs.modal', function () {
             syncResolvedClientIdFromUi();
-            bindAssignBridge();
         });
     }
 
     function boot() {
+        installDocumentCaptureBridge();
         wireModalSync();
-        bindAssignBridge();
     }
 
     if (document.readyState === 'loading') {

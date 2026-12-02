@@ -24,6 +24,9 @@
 @php
     $crmEmailUploadAccept = implode(',', array_map(static fn ($ext) => '.' . ltrim((string) $ext, '.'), config('crm.email_upload_allowed_extensions', ['msg', 'eml'])));
     $crmEmailUploadLabel = implode(', ', array_map(static fn ($ext) => '.' . ltrim((string) $ext, '.'), config('crm.email_upload_allowed_extensions', ['msg', 'eml'])));
+    $crmBuildIdPath = public_path('crm-build-id.txt');
+    $crmEmailUiBuild = (is_file($crmBuildIdPath) ? trim((string) file_get_contents($crmBuildIdPath)) : '') ?: 'local';
+    $outlookEmailsJsVersion = $crmEmailUiBuild . '-' . (@filemtime(public_path('js/outlook_emails.js')) ?: 0);
 @endphp
 @php
     $authStaff = auth()->guard('admin')->user();
@@ -127,6 +130,7 @@
     data-compact-pagination="{{ $compactPagination ? '1' : '0' }}"
     data-default-folder="{{ $assignmentReviewOnly ? 'review' : ($unassignedOnly ? 'unassigned' : 'inbox') }}"
     data-matters-url="{{ route('clients.listAllMattersWRTSelClient') }}"
+    data-email-ui-build="{{ $crmEmailUiBuild }}"
     data-staff-signature-url="{{ route('crm.staff.email-signature') }}"
     data-staff-id="{{ auth()->id() }}"
     data-can-delete-email="{{ $canDeleteEmail ? '1' : '0' }}"
@@ -1122,6 +1126,7 @@
                     Assign Email
                 </button>
             </div>
+            @include('crm.partials.outlook-assign-modal-bridge', ['crmEmailUiBuild' => $crmEmailUiBuild])
         </div>
     </div>
 </div>
@@ -1179,5 +1184,4 @@ window.__CRM_COMPOSE_MAX_ATTACHMENT_BYTES__ = {{ (int) config('crm.compose_max_t
 </script>
 @endif
 <script src="{{ asset('js/crm/emails/matter-context.js') }}?v={{ @filemtime(public_path('js/crm/emails/matter-context.js')) ?: time() }}"></script>
-@include('crm.partials.outlook-assign-modal-bridge')
-<script src="{{ asset('js/outlook_emails.js') }}?v={{ @filemtime(public_path('js/outlook_emails.js')) ?: time() }}"></script>
+<script src="{{ asset('js/outlook_emails.js') }}?v={{ $outlookEmailsJsVersion }}"></script>

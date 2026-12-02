@@ -1,0 +1,6 @@
+<IfModule mod_headers.c>
+    # Live CDN/nginx may cache /js/* and ignore query strings — force revalidation for mail UI.
+    <FilesMatch "^(outlook_emails|emails)\.js$">
+        Header set Cache-Control "no-cache, must-revalidate, max-age=0"
+    </FilesMatch>
+</IfModule>
