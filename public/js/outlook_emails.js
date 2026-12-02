@@ -499,6 +499,9 @@ function crmInitOutlookEmailsInterface() {
     let assignmentModalMode = 'assign';
     let unlinkDestinationMode = 'unassigned';
     let isAssignSubmitting = false;
+    let assignPickedClientId = null;
+    let assignMatterChoiceRequired = true;
+    let assignAllowsFilingWithoutMatter = false;
 
     let composeQuoteHtml = '';
     let composeSignatureHtml = '';
@@ -7687,7 +7690,31 @@ function crmInitOutlookEmailsInterface() {
     }
 
     function assignMatterSelectionRequired() {
-        return !!(assignMatterField && !assignMatterField.hidden);
+        return assignMatterChoiceRequired;
+    }
+
+    function resetAssignMatterRequirementState() {
+        assignPickedClientId = null;
+        assignMatterChoiceRequired = true;
+        assignAllowsFilingWithoutMatter = false;
+    }
+
+    function resolveAssignSelectedClientId(clientTs) {
+        const raw = assignClientSelect ? assignClientSelect.value : '';
+        const fromSelect = extractClientIdFromTomSelectValue(raw, clientTs);
+        if (fromSelect) {
+            return fromSelect;
+        }
+        if (assignPickedClientId) {
+            return assignPickedClientId;
+        }
+        if (assignSelectedClient && assignSelectedClient.dataset.clientId) {
+            const fromCard = parseInt(assignSelectedClient.dataset.clientId, 10);
+            if (!isNaN(fromCard) && fromCard > 0) {
+                return fromCard;
+            }
+        }
+        return null;
     }
 
     function updateAssignConfirmButton() {
@@ -7702,9 +7729,7 @@ function crmInitOutlookEmailsInterface() {
         const typingQuery = clientTs && clientTs.control_input
             ? String(clientTs.control_input.value || '').trim()
             : '';
-        const clientIdValue = (!typingQuery && assignClientSelect)
-            ? extractClientIdFromTomSelectValue(assignClientSelect.value, clientTs)
-            : null;
+        const clientIdValue = !typingQuery ? resolveAssignSelectedClientId(clientTs) : null;
         const hasClient = !!clientIdValue;
         const hasMatter = assignMatterHiddenInput && assignMatterHiddenInput.value !== '';
         const matterRequired = assignMatterSelectionRequired();
@@ -7748,6 +7773,7 @@ function crmInitOutlookEmailsInterface() {
     function clearAssignSelectedClientCard() {
         if (assignSelectedClient) {
             assignSelectedClient.hidden = true;
+            delete assignSelectedClient.dataset.clientId;
         }
         if (assignSelectedClientName) {
             assignSelectedClientName.textContent = '';
@@ -7789,6 +7815,9 @@ function crmInitOutlookEmailsInterface() {
             assignSelectedClientMeta.hidden = metaParts.length === 0;
         }
         assignSelectedClient.hidden = false;
+        if (opt.cid != null && opt.cid !== '') {
+            assignSelectedClient.dataset.clientId = String(opt.cid);
+        }
         if (assignClientField) {
             assignClientField.classList.add('assign-email-field--client-picked');
         }
@@ -7822,10 +7851,7 @@ function crmInitOutlookEmailsInterface() {
             ? String(clientTs.control_input.value || '').trim()
             : '';
         // While the user is typing a new query, do not treat a stale selection as final.
-        const hasClient = !typingQuery && !!extractClientIdFromTomSelectValue(
-            assignClientSelect ? assignClientSelect.value : '',
-            clientTs
-        );
+        const hasClient = !typingQuery && !!resolveAssignSelectedClientId(clientTs);
 
         if (assignClientField) {
             assignClientField.classList.toggle('assign-email-field--done', hasClient);
@@ -8031,6 +8057,7 @@ function crmInitOutlookEmailsInterface() {
             assignEmailStatus.textContent = '';
         }
 
+        resetAssignMatterRequirementState();
         configureAssignmentModal(mode, 'unassigned');
         populateAssignEmailPreview();
         updateAssignSenderHint();
@@ -8096,6 +8123,8 @@ function crmInitOutlookEmailsInterface() {
         if (assignMatterField) {
             assignMatterField.hidden = true;
         }
+        assignMatterChoiceRequired = true;
+        assignAllowsFilingWithoutMatter = false;
         setAssignMatterPickerView('placeholder');
         setAssignMatterFieldState('idle');
         setAssignMatterHint('', null);
@@ -8265,6 +8294,7 @@ function crmInitOutlookEmailsInterface() {
                             this.setTextboxValue('');
                         }
                         showAssignSelectedClientCard(option);
+                        assignPickedClientId = resolvedClientId;
                         const matterRef = extractMatterRefFromTomSelectValue(value);
                         loadAssignMattersForClient(resolvedClientId, matterRef);
                         updateAssignConfirmButton();
@@ -8456,6 +8486,11 @@ function crmInitOutlookEmailsInterface() {
             })
             .then(function (data) {
                 const matters = (data && data.clientMatetrs) ? data.clientMatetrs : [];
+                assignAllowsFilingWithoutMatter = !!(data && data.allows_filing_without_matter);
+                assignMatterChoiceRequired = matters.length > 0;
+                if (matters.length === 0 && !assignAllowsFilingWithoutMatter) {
+                    assignMatterChoiceRequired = true;
+                }
                 let preferredMatterId = null;
 
                 matters.forEach(function (matter) {
@@ -8475,7 +8510,11 @@ function crmInitOutlookEmailsInterface() {
                         assignMatterField.hidden = true;
                     }
                     setAssignMatterFieldState('empty');
-                    setAssignMatterHint('', null);
+                    if (assignAllowsFilingWithoutMatter) {
+                        setAssignMatterHint('', null);
+                    } else {
+                        setAssignMatterHint('This client has no matters on file — create a matter before filing mail.', 'error');
+                    }
                     renderAssignMatterPicker([], null);
                 } else {
                     if (assignMatterField) {
@@ -8683,8 +8722,7 @@ function crmInitOutlookEmailsInterface() {
             }
             const emailLogId = assignEmailLogIdInput ? assignEmailLogIdInput.value : '';
             const clientTs = assignClientSelect && assignClientSelect.tomselect ? assignClientSelect.tomselect : null;
-            const selectedClientRaw = assignClientSelect ? assignClientSelect.value : '';
-            const selectedClientId = extractClientIdFromTomSelectValue(selectedClientRaw, clientTs);
+            const selectedClientId = resolveAssignSelectedClientId(clientTs);
             const selectedMatter = assignMatterHiddenInput ? assignMatterHiddenInput.value : '';
             const isUnlinkFlow = assignmentModalMode === 'unlink';
             const moveToClient = isUnlinkFlow && unlinkDestinationMode === 'client';
@@ -8694,14 +8732,16 @@ function crmInitOutlookEmailsInterface() {
                 crmToast('Select an email first.', 'warning');
                 return;
             }
-            if (needsClientSelection && (!selectedClientId || (assignMatterSelectionRequired() && !selectedMatter))) {
-                crmToast(assignMatterSelectionRequired()
-                    ? 'Please select both a client and a matter.'
-                    : 'Please select a client.', 'warning');
-                if (!selectedClientId && assignClientSelect && assignClientSelect.tomselect) {
+            if (needsClientSelection && !selectedClientId) {
+                crmToast('Please select a client.', 'warning');
+                if (assignClientSelect && assignClientSelect.tomselect) {
                     assignClientSelect.tomselect.focus();
                     assignClientSelect.tomselect.open();
                 }
+                return;
+            }
+            if (needsClientSelection && assignMatterChoiceRequired && !selectedMatter) {
+                crmToast('Please select a matter for this client.', 'warning');
                 return;
             }
 
@@ -8723,13 +8763,9 @@ function crmInitOutlookEmailsInterface() {
                 }
                 if (needsClientSelection) {
                     payload.client_id = selectedClientId;
-                    if (assignMatterSelectionRequired() && selectedMatter) {
-                        payload.client_matter_id = parseInt(selectedMatter, 10);
-                    } else {
-                        payload.client_matter_id = selectedMatter
-                            ? parseInt(selectedMatter, 10)
-                            : 0;
-                    }
+                    payload.client_matter_id = assignMatterChoiceRequired && selectedMatter
+                        ? parseInt(selectedMatter, 10)
+                        : 0;
                 }
 
                 const assignController = typeof AbortController === 'function'

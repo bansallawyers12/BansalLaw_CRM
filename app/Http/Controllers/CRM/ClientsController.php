@@ -3563,12 +3563,17 @@ class ClientsController extends Controller
             ->orderByDesc('client_matters.updated_at')
             ->get();
 
+        $recordType = (string) (Admin::query()->where('id', $clientRecordId)->value('type') ?? 'client');
+
         return response()->json([
             'status' => $clientMatetrs->isNotEmpty(),
             'message' => $clientMatetrs->isNotEmpty()
                 ? 'Client matter is successfully fetched.'
                 : 'No matters found for this client.',
             'clientMatetrs' => $clientMatetrs,
+            'record_type' => $recordType,
+            'allows_filing_without_matter' => app(\App\Services\EmailMatchingService::class)
+                ->allowsFilingWithoutMatter($clientRecordId),
         ]);
     }
 

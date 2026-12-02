@@ -3698,6 +3698,7 @@ body.assign-email-modal-open .ts-dropdown .no-results,
 }
 
 .assign-email-fields[hidden],
+.assign-email-field[hidden],
 .unlink-email-destination[hidden],
 .assign-email-sender-hint[hidden],
 .assign-email-field__hint[hidden],
