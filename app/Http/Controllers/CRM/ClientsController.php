@@ -3574,7 +3574,8 @@ class ClientsController extends Controller
             'record_type' => $recordType,
             'allows_filing_without_matter' => app(\App\Services\EmailMatchingService::class)
                 ->allowsFilingWithoutMatter($clientRecordId),
-        ]);
+        ])->header('Cache-Control', 'no-store, no-cache, must-revalidate, private')
+            ->header('Pragma', 'no-cache');
     }
 
     /**

@@ -1022,6 +1022,7 @@
             <div class="modal-body assign-email-modal__body outlook-ui-modal__body">
                 <input type="hidden" id="assignEmailLogId" value="">
                 <input type="hidden" id="assignClientMatterId" value="">
+                <input type="hidden" id="assignResolvedClientId" value="">
 
                 <div class="assign-email-preview" id="assignEmailPreview">
                     <div class="assign-email-preview__content">
@@ -1179,3 +1180,4 @@ window.__CRM_COMPOSE_MAX_ATTACHMENT_BYTES__ = {{ (int) config('crm.compose_max_t
 @endif
 <script src="{{ asset('js/crm/emails/matter-context.js') }}?v={{ @filemtime(public_path('js/crm/emails/matter-context.js')) ?: time() }}"></script>
 <script src="{{ asset('js/outlook_emails.js') }}?v={{ @filemtime(public_path('js/outlook_emails.js')) ?: time() }}"></script>
+@include('crm.partials.outlook-assign-modal-bridge')

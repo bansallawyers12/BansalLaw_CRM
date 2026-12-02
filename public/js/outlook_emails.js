@@ -330,6 +330,7 @@ function crmInitOutlookEmailsInterface() {
     const assignMatterLoading = document.getElementById('assignMatterLoading');
     const assignMatterPicker = document.getElementById('assignMatterPicker');
     const assignEmailLogIdInput = document.getElementById('assignEmailLogId');
+    const assignResolvedClientIdInput = document.getElementById('assignResolvedClientId');
     const assignEmailConfirmBtn = document.getElementById('assignEmailConfirmBtn');
     const assignEmailStatus = document.getElementById('assignEmailStatus');
     const assignEmailPreviewSubject = document.getElementById('assignEmailPreviewSubject');
@@ -1521,6 +1522,7 @@ function crmInitOutlookEmailsInterface() {
         }
         refreshUnassignedNavCount();
     }
+    window.crmAfterUnassignedEmailAssigned = afterEmailAssignedFromUnassignedQueue;
 
     function isGmailUiMode() {
         return emailUiMode === 'gmail';
@@ -7697,24 +7699,46 @@ function crmInitOutlookEmailsInterface() {
         assignPickedClientId = null;
         assignMatterChoiceRequired = true;
         assignAllowsFilingWithoutMatter = false;
+        if (assignResolvedClientIdInput) {
+            assignResolvedClientIdInput.value = '';
+        }
+        if (assignEmailModal) {
+            delete assignEmailModal.dataset.allowWithoutMatter;
+        }
+    }
+
+    function setAssignResolvedClientId(clientId) {
+        const id = parseInt(clientId, 10);
+        if (isNaN(id) || id < 1) {
+            return;
+        }
+        assignPickedClientId = id;
+        if (assignResolvedClientIdInput) {
+            assignResolvedClientIdInput.value = String(id);
+        }
+        if (assignSelectedClient) {
+            assignSelectedClient.dataset.clientId = String(id);
+        }
     }
 
     function resolveAssignSelectedClientId(clientTs) {
-        const raw = assignClientSelect ? assignClientSelect.value : '';
-        const fromSelect = extractClientIdFromTomSelectValue(raw, clientTs);
-        if (fromSelect) {
-            return fromSelect;
-        }
         if (assignPickedClientId) {
             return assignPickedClientId;
         }
-        if (assignSelectedClient && assignSelectedClient.dataset.clientId) {
+        if (assignResolvedClientIdInput && assignResolvedClientIdInput.value) {
+            const fromHidden = parseInt(assignResolvedClientIdInput.value, 10);
+            if (!isNaN(fromHidden) && fromHidden > 0) {
+                return fromHidden;
+            }
+        }
+        if (assignSelectedClient && assignSelectedClient.hidden === false && assignSelectedClient.dataset.clientId) {
             const fromCard = parseInt(assignSelectedClient.dataset.clientId, 10);
             if (!isNaN(fromCard) && fromCard > 0) {
                 return fromCard;
             }
         }
-        return null;
+        const raw = assignClientSelect ? assignClientSelect.value : '';
+        return extractClientIdFromTomSelectValue(raw, clientTs);
     }
 
     function updateAssignConfirmButton() {
@@ -7732,7 +7756,7 @@ function crmInitOutlookEmailsInterface() {
         const clientIdValue = !typingQuery ? resolveAssignSelectedClientId(clientTs) : null;
         const hasClient = !!clientIdValue;
         const hasMatter = assignMatterHiddenInput && assignMatterHiddenInput.value !== '';
-        const matterRequired = assignMatterSelectionRequired();
+        const matterRequired = assignMatterSelectionRequired() && !assignAllowsFilingWithoutMatter;
         assignEmailConfirmBtn.disabled = !hasClient || (matterRequired && !hasMatter);
     }
 
@@ -7816,7 +7840,7 @@ function crmInitOutlookEmailsInterface() {
         }
         assignSelectedClient.hidden = false;
         if (opt.cid != null && opt.cid !== '') {
-            assignSelectedClient.dataset.clientId = String(opt.cid);
+            setAssignResolvedClientId(opt.cid);
         }
         if (assignClientField) {
             assignClientField.classList.add('assign-email-field--client-picked');
@@ -8294,7 +8318,7 @@ function crmInitOutlookEmailsInterface() {
                             this.setTextboxValue('');
                         }
                         showAssignSelectedClientCard(option);
-                        assignPickedClientId = resolvedClientId;
+                        setAssignResolvedClientId(resolvedClientId);
                         const matterRef = extractMatterRefFromTomSelectValue(value);
                         loadAssignMattersForClient(resolvedClientId, matterRef);
                         updateAssignConfirmButton();
@@ -8486,10 +8510,20 @@ function crmInitOutlookEmailsInterface() {
             })
             .then(function (data) {
                 const matters = (data && data.clientMatetrs) ? data.clientMatetrs : [];
-                assignAllowsFilingWithoutMatter = !!(data && data.allows_filing_without_matter);
-                assignMatterChoiceRequired = matters.length > 0;
-                if (matters.length === 0 && !assignAllowsFilingWithoutMatter) {
-                    assignMatterChoiceRequired = true;
+                const recordType = String((data && data.record_type) || '').toLowerCase();
+                let allowsWithout = !!(data && data.allows_filing_without_matter);
+                if (matters.length === 0 && !allowsWithout && recordType === 'lead'
+                    && data && data.allows_filing_without_matter === undefined) {
+                    allowsWithout = true;
+                }
+                assignAllowsFilingWithoutMatter = allowsWithout;
+                assignMatterChoiceRequired = matters.length > 0 || !allowsWithout;
+                if (assignEmailModal) {
+                    if (allowsWithout && matters.length === 0) {
+                        assignEmailModal.dataset.allowWithoutMatter = '1';
+                    } else {
+                        delete assignEmailModal.dataset.allowWithoutMatter;
+                    }
                 }
                 let preferredMatterId = null;
 
@@ -8740,7 +8774,7 @@ function crmInitOutlookEmailsInterface() {
                 }
                 return;
             }
-            if (needsClientSelection && assignMatterChoiceRequired && !selectedMatter) {
+            if (needsClientSelection && assignMatterChoiceRequired && !assignAllowsFilingWithoutMatter && !selectedMatter) {
                 crmToast('Please select a matter for this client.', 'warning');
                 return;
             }
