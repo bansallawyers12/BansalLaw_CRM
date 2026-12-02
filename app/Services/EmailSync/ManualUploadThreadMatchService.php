@@ -170,10 +170,19 @@ class ManualUploadThreadMatchService
         foreach ($manuals as $manual) {
             $clientId = (int) ($manual->client_id ?? 0);
             $matterId = (int) ($manual->client_matter_id ?? 0);
-            if ($clientId < 1 || $matterId < 1) {
+            if ($clientId < 1) {
                 continue;
             }
-            $key = $clientId . ':' . $matterId;
+            if ($matterId < 1) {
+                $resolved = $this->matchingService->resolveUniqueAssignableMatter(
+                    $this->matchingService->listMattersForClient($clientId)
+                );
+                $matterId = $resolved !== null ? (int) ($resolved['id'] ?? 0) : 0;
+            }
+            if ($matterId < 1 && ! $this->matchingService->allowsFilingWithoutMatter($clientId)) {
+                continue;
+            }
+            $key = $clientId . ':' . max(0, $matterId);
             if (! isset($groups[$key])) {
                 $groups[$key] = [
                     'client_id' => $clientId,
@@ -630,8 +639,6 @@ class ManualUploadThreadMatchService
             ])
             ->whereNotNull('client_id')
             ->where('client_id', '>', 0)
-            ->whereNotNull('client_matter_id')
-            ->where('client_matter_id', '>', 0)
             ->where(function ($q) {
                 $q->whereNull('synced_email_id')->orWhere('synced_email_id', 0);
             })

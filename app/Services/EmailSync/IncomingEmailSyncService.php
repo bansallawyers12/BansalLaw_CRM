@@ -767,8 +767,14 @@ class IncomingEmailSyncService
             $bestMatch = $match['best'] ?? null;
             // Auto-assign only on clear high-confidence matches with a unique matter.
             // Ambiguous clients or multiple active matters stay unassigned for manual review.
-            $isAutoAssigned = ! empty($bestMatch['client_id'])
-                && ! empty($bestMatch['client_matter_id'])
+            $autoClientId = (int) ($bestMatch['client_id'] ?? 0);
+            $autoMatterId = (int) ($bestMatch['client_matter_id'] ?? 0);
+            $leadWithoutMatter = $autoClientId > 0
+                && $autoMatterId < 1
+                && ($bestMatch['record_type'] ?? '') === 'lead'
+                && $this->matchingService->allowsFilingWithoutMatter($autoClientId);
+            $isAutoAssigned = $autoClientId > 0
+                && ($autoMatterId > 0 || $leadWithoutMatter)
                 && ! empty($match['is_high_confidence'])
                 && empty($match['is_ambiguous']);
 

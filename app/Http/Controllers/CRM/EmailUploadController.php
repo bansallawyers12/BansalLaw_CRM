@@ -2536,12 +2536,12 @@ class EmailUploadController extends Controller
             'email_log_id' => 'required|integer|min:1',
             'client_id' => 'required|integer|min:1',
             // Accept numeric id or matter ref string (e.g. FAM_1); resolved below.
-            'client_matter_id' => 'required',
+            'client_matter_id' => 'nullable',
         ]);
 
         $clientId = (int) $validated['client_id'];
         $emailLogId = (int) $validated['email_log_id'];
-        $matterRaw = $validated['client_matter_id'];
+        $matterRaw = $validated['client_matter_id'] ?? null;
         $matterId = is_numeric($matterRaw) ? (int) $matterRaw : 0;
 
         $this->ensureCrmRecordAccess($clientId);
@@ -2553,14 +2553,23 @@ class EmailUploadController extends Controller
                 ->value('id');
         }
 
-        $matterOk = $matterId > 0 && ClientMatter::query()
-            ->where('id', $matterId)
-            ->where('client_id', $clientId)
-            ->exists();
+        $matterOk = false;
+        if ($matterId > 0) {
+            $matterOk = ClientMatter::query()
+                ->where('id', $matterId)
+                ->where('client_id', $clientId)
+                ->exists();
+        } elseif (app(\App\Services\EmailMatchingService::class)->allowsFilingWithoutMatter($clientId)) {
+            $matterOk = true;
+            $matterId = 0;
+        }
+
         if (! $matterOk) {
             return response()->json([
                 'success' => false,
-                'message' => 'Selected matter does not belong to this client.',
+                'message' => $matterId > 0
+                    ? 'Selected matter does not belong to this client.'
+                    : 'A matter is required for this client.',
             ], 422);
         }
 

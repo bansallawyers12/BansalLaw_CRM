@@ -574,7 +574,15 @@ class EmailMatchingService
                 $refs[] = strtoupper($ref);
             }
         }
-        // Bansal client ids: GURD2600002, JOHN2500337 (prefix + YY + 5-digit counter).
+
+        // Appointment / confirmation templates: "(Ref: ARIS2600291)", "Our ref ARIS2600291 / CIV_1".
+        if (preg_match_all('/(?:\(Ref:\s*|(?:\bour\s+ref|\byour\s+ref)\s*:?\s*)([A-Z]{1,6}\d{5,})/i', $text, $matches)) {
+            foreach ($matches[1] as $ref) {
+                $refs[] = strtoupper($ref);
+            }
+        }
+
+        // Bansal client/lead ids: GURD2600002, ARIS2600291 (prefix + YY + 5-digit counter).
         if (preg_match_all('/\b([A-Z]{1,6}\d{7,})\b/i', $text, $matches)) {
             foreach ($matches[1] as $ref) {
                 $refs[] = strtoupper($ref);
@@ -620,11 +628,28 @@ class EmailMatchingService
     /**
      * @return array<string, mixed>|null
      */
-    public function findUniqueClientByReference(string $text): ?array
+    public function findUniqueClientByReference(string $text, ?string $priorityText = null): ?array
     {
-        $refs = $this->extractClientReferences($text);
+        $refs = $this->extractClientReferences($priorityText ?? $text);
+        if ($refs === [] && $priorityText !== null) {
+            $refs = $this->extractClientReferences($text);
+        }
         if ($refs === []) {
             return null;
+        }
+
+        foreach ($refs as $ref) {
+            $clients = Admin::query()
+                ->whereIn('type', ['client', 'lead'])
+                ->whereNull('is_deleted')
+                ->where('is_archived', 0)
+                ->whereRaw('LOWER(client_id) = ?', [strtolower($ref)])
+                ->select('id', 'client_id', 'first_name', 'last_name', 'email', 'type')
+                ->get();
+
+            if ($clients->count() === 1) {
+                return $this->clientSummary($clients->first());
+            }
         }
 
         $clients = Admin::query()
@@ -645,6 +670,51 @@ class EmailMatchingService
         }
 
         return $this->clientSummary($unique->first());
+    }
+
+    /**
+     * Unique client/lead whose address is the message sender (incoming mail).
+     *
+     * @param  array<string, mixed>  $parsedOrFrom
+     * @return array<string, mixed>|null
+     */
+    public function findUniqueClientBySenderEmail(array $parsedOrFrom): ?array
+    {
+        $addresses = $this->extractEmailAddresses([
+            'sender_email' => $parsedOrFrom['sender_email'] ?? null,
+            'from_mail' => $parsedOrFrom['from_mail'] ?? null,
+        ]);
+        $addresses = array_values(array_filter(
+            $addresses,
+            fn (string $email) => ! $this->isCompanyEmail($email)
+        ));
+        if ($addresses === []) {
+            return null;
+        }
+
+        $matches = $this->matchByEmailAddresses($addresses, 85, 'sender_email');
+        $byClient = [];
+        foreach ($matches as $match) {
+            $clientId = (int) ($match['client_id'] ?? 0);
+            if ($clientId <= 0) {
+                continue;
+            }
+            $byClient[$clientId] = $match;
+        }
+
+        if (count($byClient) !== 1) {
+            return null;
+        }
+
+        $match = array_values($byClient)[0];
+
+        return [
+            'client_id' => (int) $match['client_id'],
+            'client_ref' => (string) ($match['client_ref'] ?? ''),
+            'client_name' => (string) ($match['client_name'] ?? ''),
+            'email' => (string) ($match['email'] ?? ''),
+            'record_type' => (string) ($match['record_type'] ?? 'client'),
+        ];
     }
 
     /**
@@ -837,6 +907,30 @@ class EmailMatchingService
     /**
      * @return list<array{id: int, matter_no: string, matter_title: string, matter_active: bool}>
      */
+    /**
+     * Leads with no matters may file mail at lead level (client-scoped inbox/sent).
+     * Clients always require a matter when any matter exists on file.
+     */
+    public function allowsFilingWithoutMatter(int $adminId): bool
+    {
+        if ($adminId < 1) {
+            return false;
+        }
+
+        $row = Admin::query()
+            ->where('id', $adminId)
+            ->whereIn('type', ['client', 'lead'])
+            ->whereNull('is_deleted')
+            ->where('is_archived', 0)
+            ->first(['id', 'type']);
+
+        if (! $row || ($row->type ?? '') !== 'lead') {
+            return false;
+        }
+
+        return $this->listMattersForClient($adminId) === [];
+    }
+
     public function listMattersForClient(int $clientId): array
     {
         $rows = ClientMatter::query()

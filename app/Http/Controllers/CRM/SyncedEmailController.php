@@ -50,7 +50,7 @@ class SyncedEmailController extends Controller
 
             'client_id' => 'required|integer|min:1',
 
-            'client_matter_id' => 'required|integer|min:1',
+            'client_matter_id' => 'nullable|integer|min:0',
 
         ]);
 
@@ -61,16 +61,20 @@ class SyncedEmailController extends Controller
             ], 404);
         }
 
+        $clientId = (int) $validated['client_id'];
+        $matterId = (int) ($validated['client_matter_id'] ?? 0);
+        if ($matterId < 1 && ! app(\App\Services\EmailMatchingService::class)->allowsFilingWithoutMatter($clientId)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'A matter is required for this client.',
+            ], 422);
+        }
+
         $result = $assignmentService->assignToClient(
-
             (int) $validated['email_log_id'],
-
-            (int) $validated['client_id'],
-
-            (int) $validated['client_matter_id'],
-
+            $clientId,
+            max(0, $matterId),
             Auth::id()
-
         );
 
         $status = $result['success'] ? 200 : 422;

@@ -43,6 +43,33 @@ class EmailMatchingSubjectReferenceTest extends TestCase
     }
 
     #[Test]
+    public function it_extracts_ref_tagged_lead_reference_from_appointment_subject(): void
+    {
+        $service = new EmailMatchingService;
+        $subject = 'Re: Appointment Confirmed - (Ref: ARIS2600291)';
+
+        $this->assertContains('ARIS2600291', $service->extractClientReferences($subject));
+    }
+
+    #[Test]
+    public function it_allows_filing_without_matter_only_for_leads_with_no_matters(): void
+    {
+        $service = new EmailMatchingService;
+        $lead = \App\Models\Admin::factory()->create(['type' => 'lead', 'is_archived' => 0]);
+        $client = \App\Models\Admin::factory()->create(['type' => 'client', 'is_archived' => 0]);
+
+        $this->assertTrue($service->allowsFilingWithoutMatter((int) $lead->id));
+        $this->assertFalse($service->allowsFilingWithoutMatter((int) $client->id));
+
+        \App\Models\ClientMatter::create([
+            'client_id' => $lead->id,
+            'client_unique_matter_no' => 'CIV_1',
+            'matter_status' => 1,
+        ]);
+        $this->assertFalse($service->allowsFilingWithoutMatter((int) $lead->id));
+    }
+
+    #[Test]
     public function it_extracts_client_name_candidates_from_pipe_subjects(): void
     {
         $service = new EmailMatchingService;

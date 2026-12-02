@@ -52,6 +52,29 @@ class ClientEmailUploadDuplicateService
 
         $match = $this->summarizeExisting($existing);
 
+        $unassigned = $this->unassignedMatchService->findMatchAcrossMailFolders($parsedData, $fileHash);
+        $unassignedSummary = null;
+        if ($unassigned instanceof EmailLog
+            && ! $this->shouldAllowDuplicateManualUploadInSyncQueue($unassigned)) {
+            $unassignedSummary = $this->unassignedMatchService->summarizeMatch($unassigned);
+            $unassignedSummary['location'] = 'unassigned';
+            $unassignedSummary['location_label'] = 'Unassigned Mail';
+        }
+
+        if ($unassignedSummary !== null) {
+            return [
+                'success' => false,
+                'error_code' => 'unassigned_match',
+                'duplicate' => true,
+                'block_force_upload' => true,
+                'error' => 'This message is already on this file (manual upload) and also in Unassigned Mail.'
+                    .' Link the unassigned copy to this matter instead of uploading again.',
+                'existing' => $match,
+                'existing_match' => $match,
+                'unassigned_match' => $unassignedSummary,
+            ];
+        }
+
         return [
             'success' => false,
             'error_code' => 'existing_email',

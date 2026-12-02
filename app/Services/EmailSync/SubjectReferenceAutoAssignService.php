@@ -167,12 +167,20 @@ class SubjectReferenceAutoAssignService
                 $subject = (string) ($emailLog->subject ?? '');
                 $bodyPreview = mb_substr(strip_tags((string) ($emailLog->message ?? '')), 0, 2000);
                 $text = $subject . "\n" . $bodyPreview;
+                $subjectLineForRefs = $subject !== '' ? $subject : $text;
 
                 // Prefer matching against manually uploaded matter emails (same conversation thread).
                 $manualMatch = $this->manualUploadMatchService->findMatterMatches($emailLog);
-                if ($manualMatch && empty($manualMatch['ambiguous']) && ! empty($manualMatch['client_matter_id'])) {
+                if ($manualMatch && empty($manualMatch['ambiguous'])) {
                     $clientId = (int) $manualMatch['client_id'];
-                    $matterId = (int) $manualMatch['client_matter_id'];
+                    $matterId = (int) ($manualMatch['client_matter_id'] ?? 0);
+                    if ($matterId < 1 && ! $this->matchingService->allowsFilingWithoutMatter($clientId)) {
+                        $manualMatch = null;
+                    }
+                }
+                if ($manualMatch && empty($manualMatch['ambiguous'])) {
+                    $clientId = (int) $manualMatch['client_id'];
+                    $matterId = (int) ($manualMatch['client_matter_id'] ?? 0);
                     if ($staff && ! StaffClientVisibility::canAccessClientOrLead($clientId, $staff)) {
                         $skipped++;
                         continue;
@@ -248,7 +256,10 @@ class SubjectReferenceAutoAssignService
                 }
 
                 $pair = $subject !== ''
-                    ? $this->matchingService->findUniqueClientMatterAssignment($text)
+                    ? (
+                        $this->matchingService->findUniqueClientMatterAssignment($subject)
+                        ?? $this->matchingService->findUniqueClientMatterAssignment($text)
+                    )
                     : null;
                 if ($pair && ! empty($pair['client_id']) && ! empty($pair['client_matter_id'])) {
                     if ($staff && ! StaffClientVisibility::canAccessClientOrLead((int) $pair['client_id'], $staff)) {
@@ -293,6 +304,7 @@ class SubjectReferenceAutoAssignService
 
                 $client = null;
                 $matchedBy = '';
+                $refClient = null;
 
                 $recipientClient = $this->matchingService->findUniqueClientByRecipientEmails([
                     'to_mail' => (string) ($emailLog->to_mail ?? ''),
@@ -305,15 +317,26 @@ class SubjectReferenceAutoAssignService
                 }
 
                 if (! $client && $text !== "\n") {
-                    $refClient = $this->matchingService->findUniqueClientByReference($text);
+                    $refClient = $this->matchingService->findUniqueClientByReference($text, $subjectLineForRefs);
                     if ($refClient) {
                         $client = $refClient;
                         $matchedBy = 'client_id';
                     }
                 }
 
+                if (! $client) {
+                    $senderClient = $this->matchingService->findUniqueClientBySenderEmail([
+                        'from_mail' => (string) ($emailLog->from_mail ?? ''),
+                    ]);
+                    if ($senderClient) {
+                        $client = $senderClient;
+                        $matchedBy = 'sender_email';
+                    }
+                }
+
                 if (! $client && $text !== "\n") {
-                    if ($this->matchingService->extractClientReferences($text) !== []) {
+                    $unresolvedSubjectRefs = $this->matchingService->extractClientReferences($subjectLineForRefs);
+                    if ($unresolvedSubjectRefs !== [] && $refClient === null) {
                         $skipped++;
                         continue;
                     }
@@ -337,7 +360,36 @@ class SubjectReferenceAutoAssignService
 
                 $matters = $this->matchingService->listMattersForClient($clientId);
                 if ($matters === []) {
-                    $skipped++;
+                    if (! $this->matchingService->allowsFilingWithoutMatter($clientId)) {
+                        $skipped++;
+                        continue;
+                    }
+
+                    if ($previewOnly) {
+                        $readyPairs[] = array_merge(
+                            $this->assignedRow($emailLog, $client, 0, $matchedBy),
+                            ['client_matter_id' => 0]
+                        );
+                        continue;
+                    }
+
+                    $result = $this->tryAssign(
+                        $emailLog,
+                        $clientId,
+                        0,
+                        'auto_assigned',
+                        $enforceStaffAccess
+                    );
+                    if ($result) {
+                        $assigned[] = $this->assignedRow(
+                            $emailLog->fresh() ?: $emailLog,
+                            $client,
+                            0,
+                            $matchedBy
+                        );
+                    } else {
+                        $skipped++;
+                    }
                     continue;
                 }
 

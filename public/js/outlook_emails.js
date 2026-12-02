@@ -3550,8 +3550,11 @@ function crmInitOutlookEmailsInterface() {
             pushUrl(root ? (root + '/assign-unassigned-email-match') : '/assign-unassigned-email-match');
             pushUrl(root ? (root + '/clients/assign-unassigned-email-match') : '/clients/assign-unassigned-email-match');
 
-            if (!clientId || !matterId || !emailLogId) {
-                throw new Error('Cannot assign — open a client matter and try again.');
+            if (!clientId || !emailLogId) {
+                throw new Error('Cannot assign — open a client or lead and try again.');
+            }
+            if (!matterId) {
+                matterId = '0';
             }
 
             async function postAssign(url) {
@@ -8691,8 +8694,10 @@ function crmInitOutlookEmailsInterface() {
                 crmToast('Select an email first.', 'warning');
                 return;
             }
-            if (needsClientSelection && (!selectedClientId || !selectedMatter)) {
-                crmToast('Please select both a client and a matter.', 'warning');
+            if (needsClientSelection && (!selectedClientId || (assignMatterSelectionRequired() && !selectedMatter))) {
+                crmToast(assignMatterSelectionRequired()
+                    ? 'Please select both a client and a matter.'
+                    : 'Please select a client.', 'warning');
                 if (!selectedClientId && assignClientSelect && assignClientSelect.tomselect) {
                     assignClientSelect.tomselect.focus();
                     assignClientSelect.tomselect.open();
@@ -8718,7 +8723,13 @@ function crmInitOutlookEmailsInterface() {
                 }
                 if (needsClientSelection) {
                     payload.client_id = selectedClientId;
-                    payload.client_matter_id = parseInt(selectedMatter, 10);
+                    if (assignMatterSelectionRequired() && selectedMatter) {
+                        payload.client_matter_id = parseInt(selectedMatter, 10);
+                    } else {
+                        payload.client_matter_id = selectedMatter
+                            ? parseInt(selectedMatter, 10)
+                            : 0;
+                    }
                 }
 
                 const assignController = typeof AbortController === 'function'

@@ -8,6 +8,7 @@ use App\Models\Document;
 use App\Models\EmailLog;
 use App\Models\EmailLogAttachment;
 use App\Services\Email\EmailCalendarMergeService;
+use App\Services\EmailMatchingService;
 use App\Support\EmailTimelineActivity;
 use App\Support\MatterScopedAccess;
 use App\Support\StaffClientVisibility;
@@ -43,8 +44,13 @@ class UnassignedEmailAssignmentService
         $previousClientId = (int) ($emailLog->client_id ?? 0);
         $isReassigning = $previousClientId > 0 && $previousClientId !== $clientId;
 
+        $normalizedTargetMatterId = $clientMatterId > 0 ? $clientMatterId : null;
+        $normalizedExistingMatterId = (int) ($emailLog->client_matter_id ?? 0) > 0
+            ? (int) $emailLog->client_matter_id
+            : null;
+
         if ($emailLog->client_id) {
-            if ((int) $emailLog->client_id === $clientId && (int) $emailLog->client_matter_id === $clientMatterId) {
+            if ((int) $emailLog->client_id === $clientId && $normalizedExistingMatterId === $normalizedTargetMatterId) {
                 return ['success' => true, 'message' => 'Email is already assigned to this client matter.', 'email_log_id' => $emailLogId];
             }
             if ($isReassigning && ! $allowReassign) {
@@ -66,17 +72,25 @@ class UnassignedEmailAssignmentService
             return ['success' => false, 'message' => 'Client not found.'];
         }
 
-        $matter = ClientMatter::query()
-            ->where('id', $clientMatterId)
-            ->where('client_id', $clientId)
-            ->first();
-        if (! $matter) {
-            return ['success' => false, 'message' => 'Client matter not found for this client.'];
+        $matchingService = app(EmailMatchingService::class);
+        $matter = null;
+        if ($clientMatterId > 0) {
+            $matter = ClientMatter::query()
+                ->where('id', $clientMatterId)
+                ->where('client_id', $clientId)
+                ->first();
+            if (! $matter) {
+                return ['success' => false, 'message' => 'Client matter not found for this client.'];
+            }
+
+            if ($enforceStaffAccess && $user && ! MatterScopedAccess::canAccessClientMatter($clientMatterId, $user)) {
+                return ['success' => false, 'message' => 'You can only file mail onto a matter you are on.'];
+            }
+        } elseif (! $matchingService->allowsFilingWithoutMatter($clientId)) {
+            return ['success' => false, 'message' => 'Select a matter before filing this email.'];
         }
 
-        if ($enforceStaffAccess && $user && ! MatterScopedAccess::canAccessClientMatter($clientMatterId, $user)) {
-            return ['success' => false, 'message' => 'You can only file mail onto a matter you are on.'];
-        }
+        $storedMatterId = $matter ? (int) $matter->id : null;
 
         $destPrefix = $this->clientStoragePrefix($client);
         $mailType = (string) ($emailLog->mail_body_type ?: 'inbox');
@@ -89,7 +103,7 @@ class UnassignedEmailAssignmentService
             // Persist assignment before S3 moves so a hung HeadObject/copy cannot
             // leave the modal on "Assigning..." with the email still unassigned.
             $emailLog->client_id = $clientId;
-            $emailLog->client_matter_id = $clientMatterId;
+            $emailLog->client_matter_id = $storedMatterId;
             $emailLog->type = in_array($client->type, ['client', 'lead'], true) ? $client->type : 'client';
             $emailLog->user_id = $staffUserId;
             $emailLog->sync_assignment_status = in_array($assignmentStatus, ['auto_assigned', 'manual_assigned'], true)
@@ -97,7 +111,9 @@ class UnassignedEmailAssignmentService
                 : 'manual_assigned';
             $emailLog->save();
 
-            ClientMatter::touchRecentActivity((int) $clientMatterId, 'email');
+            if ($storedMatterId !== null) {
+                ClientMatter::touchRecentActivity($storedMatterId, 'email');
+            }
 
             // Move S3 objects after the HTTP response so a slow/hung AWS call
             // cannot block "Assign to this matter" on production.
@@ -108,7 +124,7 @@ class UnassignedEmailAssignmentService
             $relocateStorage = function () use (
                 $emailLogId,
                 $clientId,
-                $clientMatterId,
+                $storedMatterId,
                 $staffUserId,
                 $sourcePrefix,
                 $destPrefix,
@@ -120,11 +136,11 @@ class UnassignedEmailAssignmentService
             ): void {
                 try {
                     if ($uploadedDocId) {
-                        $this->relocateDocument($uploadedDocId, $sourcePrefix, $destPrefix, $docType, $mailType, $clientId, $clientMatterId, $staffUserId);
+                        $this->relocateDocument($uploadedDocId, $sourcePrefix, $destPrefix, $docType, $mailType, $clientId, $storedMatterId, $staffUserId);
                     }
 
                     if ($pdfDocId) {
-                        $this->relocateDocument($pdfDocId, $sourcePrefix, $destPrefix, $docType, $mailType, $clientId, $clientMatterId, $staffUserId);
+                        $this->relocateDocument($pdfDocId, $sourcePrefix, $destPrefix, $docType, $mailType, $clientId, $storedMatterId, $staffUserId);
                     }
 
                     if ($attachmentIds !== []) {
@@ -153,7 +169,7 @@ class UnassignedEmailAssignmentService
 
             if ($client->type === 'client') {
                 try {
-                    $matterRef = $matter->client_unique_matter_no ?: '';
+                    $matterRef = $matter?->client_unique_matter_no ?: '';
                     $subjectLine = $emailLog->subject ?: 'Email';
                     $from = $emailLog->from_mail ?: 'Unknown';
                     $activitySubject = $mailType === 'inbox'
@@ -407,7 +423,7 @@ class UnassignedEmailAssignmentService
         string $docType,
         string $mailType,
         int $clientId,
-        int $clientMatterId,
+        ?int $clientMatterId,
         int $staffUserId
     ): void {
         $document = Document::find($documentId);

@@ -160,6 +160,42 @@ class EmailUploadAssignUnassignedMatchTest extends TestCase
     }
 
     #[Test]
+    public function staff_can_assign_unassigned_match_to_lead_without_matter(): void
+    {
+        $staff = Staff::factory()->superAdmin()->create(['status' => 1]);
+        $lead = Admin::factory()->create([
+            'type' => 'lead',
+            'is_archived' => 0,
+            'client_id' => 'ARIS2600999',
+        ]);
+
+        $unassigned = EmailLog::query()->create([
+            'subject' => 'Lead without matter',
+            'from_mail' => 'lead@example.com',
+            'to_mail' => 'b@example.com',
+            'sync_assignment_status' => 'unassigned',
+            'synced_email_id' => 103,
+            'mail_body_type' => 'inbox',
+            'type' => 'lead',
+            'mail_type' => 1,
+        ]);
+
+        $this->actingAs($staff, 'admin')
+            ->postJson(route('clients.synced-emails.assign'), [
+                'email_log_id' => $unassigned->id,
+                'client_id' => $lead->id,
+                'client_matter_id' => 0,
+            ])
+            ->assertOk()
+            ->assertJsonPath('success', true);
+
+        $unassigned->refresh();
+        $this->assertSame((int) $lead->id, (int) $unassigned->client_id);
+        $this->assertNull($unassigned->client_matter_id);
+        $this->assertSame('manual_assigned', $unassigned->sync_assignment_status);
+    }
+
+    #[Test]
     public function both_assign_paths_accept_post(): void
     {
         $staff = Staff::factory()->superAdmin()->create(['status' => 1]);
