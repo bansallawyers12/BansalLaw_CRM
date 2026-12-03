@@ -255,6 +255,51 @@ class SignatureService
     }
 
     /**
+     * First N reminders use a short cooldown; further reminders use a long cooldown.
+     */
+    public const FAST_REMINDER_LIMIT = 3;
+
+    public const FAST_REMINDER_COOLDOWN_MINUTES = 10;
+
+    public const SLOW_REMINDER_COOLDOWN_MINUTES = 24 * 60;
+
+    /**
+     * Minutes to wait before the next reminder for this signer.
+     * First 3 reminders: 10 minutes; after that: 24 hours.
+     */
+    public function reminderCooldownMinutes(Signer $signer): int
+    {
+        return (int) $signer->reminder_count >= self::FAST_REMINDER_LIMIT
+            ? self::SLOW_REMINDER_COOLDOWN_MINUTES
+            : self::FAST_REMINDER_COOLDOWN_MINUTES;
+    }
+
+    public function isReminderCooldownActive(Signer $signer): bool
+    {
+        if (! $signer->last_reminder_sent_at) {
+            return false;
+        }
+
+        return $signer->last_reminder_sent_at->isAfter(
+            now()->subMinutes($this->reminderCooldownMinutes($signer))
+        );
+    }
+
+    public function reminderCooldownMessage(Signer $signer): string
+    {
+        $minutes = $this->reminderCooldownMinutes($signer);
+
+        if ($minutes >= 60 && $minutes % 60 === 0) {
+            $hours = (int) ($minutes / 60);
+
+            return 'Reminder cooldown active. Please wait '.$hours.' '
+                .($hours === 1 ? 'hour' : 'hours').' between reminders.';
+        }
+
+        return 'Reminder cooldown active. Please wait '.$minutes.' minutes between reminders.';
+    }
+
+    /**
      * Send reminder to a signer using AWS SES mailer.
      */
     public function remind(Signer $signer, array $options = []): bool
@@ -271,14 +316,9 @@ class SignatureService
             if ($signer->status === 'signed') {
                 throw new \Exception('Cannot send reminder. Document has already been signed.');
             }
-            
-            // Check reminder limits
-            if ($signer->reminder_count >= 3) {
-                throw new \Exception('Maximum reminders already sent');
-            }
 
-            if ($signer->last_reminder_sent_at?->isAfter(now()->subHours(24))) {
-                throw new \Exception('Reminder cooldown active. Please wait 24 hours between reminders.');
+            if ($this->isReminderCooldownActive($signer)) {
+                throw new \Exception($this->reminderCooldownMessage($signer));
             }
 
             $signingUrl = url("/sign/{$document->id}/{$signer->token}");

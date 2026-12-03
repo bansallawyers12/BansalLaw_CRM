@@ -109,37 +109,37 @@ class SignatureServiceTest extends TestCase
     }
 
     #[Test]
-    public function it_prevents_too_many_reminders()
-    {
-        $document = Document::factory()->create(['status' => 'sent']);
-        $signer = Signer::factory()->create([
-            'document_id' => $document->id,
-            'status' => 'pending',
-            'reminder_count' => 3,
-            'last_reminder_sent_at' => now()
-        ]);
-
-        $result = $this->signatureService->remind($signer);
-
-        $this->assertFalse($result);
-        $this->assertEquals(3, $signer->fresh()->reminder_count);
-    }
-
-    #[Test]
-    public function it_enforces_24_hour_cooldown_between_reminders()
+    public function it_enforces_10_minute_cooldown_for_first_three_reminders()
     {
         $document = Document::factory()->create(['status' => 'sent']);
         $signer = Signer::factory()->create([
             'document_id' => $document->id,
             'status' => 'pending',
             'reminder_count' => 1,
-            'last_reminder_sent_at' => now()->subHours(12) // Only 12 hours ago
+            'last_reminder_sent_at' => now()->subMinutes(5),
         ]);
 
         $result = $this->signatureService->remind($signer);
 
         $this->assertFalse($result);
         $this->assertEquals(1, $signer->fresh()->reminder_count);
+    }
+
+    #[Test]
+    public function it_enforces_24_hour_cooldown_after_three_reminders()
+    {
+        $document = Document::factory()->create(['status' => 'sent']);
+        $signer = Signer::factory()->create([
+            'document_id' => $document->id,
+            'status' => 'pending',
+            'reminder_count' => 3,
+            'last_reminder_sent_at' => now()->subHours(12),
+        ]);
+
+        $result = $this->signatureService->remind($signer);
+
+        $this->assertFalse($result);
+        $this->assertEquals(3, $signer->fresh()->reminder_count);
     }
 
     #[Test]

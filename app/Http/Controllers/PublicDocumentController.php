@@ -1230,21 +1230,20 @@ class PublicDocumentController extends Controller
                     : redirect()->back()->with('error', 'Signer invitation is cancelled.');
             }
 
-            if ($signer->reminder_count >= 3) {
-                return $request->expectsJson()
-                    ? response()->json(['status' => 0, 'message' => 'Maximum reminders already sent for this signer.'], 400)
-                    : redirect()->back()->with('error', 'Maximum reminders already sent for this signer.');
-            }
+            $signatureService = app(\App\Services\SignatureService::class);
 
-            if ($signer->last_reminder_sent_at && $signer->last_reminder_sent_at->isAfter(now()->subHours(24))) {
+            // First 3 reminders: 10 minutes apart; after that: 24 hours apart
+            if ($signatureService->isReminderCooldownActive($signer)) {
+                $cooldownMessage = $signatureService->reminderCooldownMessage($signer);
+
                 return $request->expectsJson()
-                    ? response()->json(['status' => 0, 'message' => 'Reminder cooldown active. Please wait 24 hours between reminders.'], 429)
-                    : redirect()->back()->with('error', 'Reminder cooldown active. Please wait 24 hours between reminders.');
+                    ? response()->json(['status' => 0, 'message' => $cooldownMessage], 429)
+                    : redirect()->back()->with('error', $cooldownMessage);
             }
 
             RateLimiter::hit($throttleKey, 3600);
 
-            $success = app(\App\Services\SignatureService::class)->remind($signer);
+            $success = $signatureService->remind($signer);
 
             if ($success) {
                 $msg = 'Reminder sent successfully!';

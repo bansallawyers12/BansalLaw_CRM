@@ -942,14 +942,19 @@
                         @endif
 
                         @if($signer->status === 'pending')
+                        @php
+                            $signatureReminderService = $signatureReminderService ?? app(\App\Services\SignatureService::class);
+                            $reminderCooldownActive = $signatureReminderService->isReminderCooldownActive($signer);
+                        @endphp
                         <div class="signer-actions">
                             <form action="{{ route('signatures.reminder', $document->id) }}" method="POST" style="display: inline;">
                                 @csrf
                                 <input type="hidden" name="signer_id" value="{{ $signer->id }}">
-                                <button type="submit" class="btn btn-warning" 
-                                        {{ $signer->reminder_count >= 3 ? 'disabled' : '' }}>
-                                    <i class="fa-solid fa-bell"></i> 
-                                    Send Reminder ({{ $signer->reminder_count }}/3)
+                                <button type="submit" class="btn btn-warning"
+                                        {{ $reminderCooldownActive ? 'disabled' : '' }}
+                                        title="{{ $reminderCooldownActive ? $signatureReminderService->reminderCooldownMessage($signer) : '' }}">
+                                    <i class="fa-solid fa-bell"></i>
+                                    Send Reminder ({{ (int) $signer->reminder_count }})
                                 </button>
                             </form>
                             

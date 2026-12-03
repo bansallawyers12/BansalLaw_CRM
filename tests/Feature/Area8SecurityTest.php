@@ -1941,21 +1941,23 @@ class Area8SecurityTest extends TestCase
         $signedRes->assertStatus(400);
         $this->assertStringContainsString('already signed', $signedRes->json('message'));
 
-        // 4. When maximum reminders (3) reached -> 400
+        // 4. After 3 reminders, next requires 24-hour cooldown -> 429
         $signer->status = 'pending';
         $signer->reminder_count = 3;
+        $signer->last_reminder_sent_at = now()->subHours(2);
         $signer->save();
 
         $maxRes = $this->postJson('/documents/7002/send-reminder', [
             'signer_id' => $signer->id,
             'token' => $validToken,
         ]);
-        $maxRes->assertStatus(400);
-        $this->assertStringContainsString('Maximum reminders already sent', $maxRes->json('message'));
+        $maxRes->assertStatus(429);
+        $this->assertStringContainsString('cooldown active', $maxRes->json('message'));
+        $this->assertStringContainsString('24 hours', $maxRes->json('message'));
 
-        // 5. When reminder cooldown is active -> 429
+        // 5. Within first 3 reminders, 10-minute cooldown is active -> 429
         $signer->reminder_count = 1;
-        $signer->last_reminder_sent_at = now()->subHours(2);
+        $signer->last_reminder_sent_at = now()->subMinutes(2);
         $signer->save();
 
         $cooldownRes = $this->postJson('/documents/7002/send-reminder', [
@@ -1964,6 +1966,7 @@ class Area8SecurityTest extends TestCase
         ]);
         $cooldownRes->assertStatus(429);
         $this->assertStringContainsString('cooldown active', $cooldownRes->json('message'));
+        $this->assertStringContainsString('10 minutes', $cooldownRes->json('message'));
     }
 
     #[Test]

@@ -281,6 +281,10 @@
                                                         }
                                                         $pendingSigner = $fetch->signers()->whereIn('status', ['pending'])->orderByDesc('id')->first();
                                                         $signerId = $pendingSigner ? $pendingSigner->id : null;
+                                                        $reminderCount = (int) ($pendingSigner->reminder_count ?? 0);
+                                                        $reminderLabel = $reminderCount > 0
+                                                            ? 'Reminder (' . $reminderCount . ')'
+                                                            : 'Reminder';
                                                     ?>
                                                     <tr class="visa-sig-action-bar" data-doc-id="<?= $fetch->id ?>" data-signer-id="<?= $signerId ?>">
                                                         <td colspan="3" style="padding: 10px 16px;">
@@ -295,8 +299,8 @@
                                                                     <i class="fa-solid fa-xmark me-1"></i> Remove
                                                                 </button>
                                                                 <?php if ($docStatus === 'sent' && $signingUrl && $signerId): ?>
-                                                                <button type="button" class="btn btn-sm btn-outline-info visa-sig-reminder-btn" data-doc-id="<?= $fetch->id ?>" data-signer-id="<?= $signerId ?>">
-                                                                    <i class="fa-solid fa-bell me-1"></i> Reminder
+                                                                <button type="button" class="btn btn-sm btn-outline-info visa-sig-reminder-btn" data-doc-id="<?= $fetch->id ?>" data-signer-id="<?= $signerId ?>" data-reminder-count="<?= $reminderCount ?>">
+                                                                    <i class="fa-solid fa-bell me-1"></i> <?= e($reminderLabel) ?>
                                                                 </button>
                                                                 <?php endif; ?>
                                                             </div>
@@ -842,9 +846,21 @@
                     var docId = $(this).data('doc-id');
                     var signerId = $(this).data('signer-id');
                     if (!docId || !signerId) return;
-                    $.post('{{ url("/signatures") }}/' + docId + '/reminder', { _token: '{{ csrf_token() }}', signer_id: signerId })
-                        .done(function() { crmAlert('Reminder sent.'); location.reload(); })
-                        .fail(function(xhr) { crmAlert(xhr.responseJSON?.message || 'Failed to send reminder'); });
+                    $.ajax({
+                        url: '{{ url("/signatures") }}/' + docId + '/reminder',
+                        method: 'POST',
+                        data: { _token: '{{ csrf_token() }}', signer_id: signerId },
+                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                    }).done(function(resp) {
+                        crmAlert((resp && resp.message) || 'Reminder sent.');
+                        location.reload();
+                    }).fail(function(xhr) {
+                        var message = 'Failed to send reminder';
+                        if (xhr && xhr.responseJSON && xhr.responseJSON.message) {
+                            message = xhr.responseJSON.message;
+                        }
+                        crmAlert(message);
+                    });
                 });
 
                 // Handle move visa document confirmation

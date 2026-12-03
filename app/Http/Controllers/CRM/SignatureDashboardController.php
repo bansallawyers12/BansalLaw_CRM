@@ -542,6 +542,7 @@ class SignatureDashboardController extends Controller
         
         $signerId = $request->signer_id;
         $signer = $document->signers()->findOrFail($signerId);
+        $wantsJson = $request->expectsJson() || $request->ajax();
 
         // Use service to send reminder
         $success = $this->signatureService->remind($signer);
@@ -559,10 +560,36 @@ class SignatureDashboardController extends Controller
         }
 
         if ($success) {
+            if ($wantsJson) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Reminder sent successfully!',
+                    'reminder_count' => (int) $signer->fresh()->reminder_count,
+                ]);
+            }
+
             return back()->with('success', 'Reminder sent successfully!');
-        } else {
-            return back()->with('error', 'Failed to send reminder. Please check limits and try again.');
         }
+
+        // Map known guardrails to the same messages SignatureService logs/throws.
+        $signer->refresh();
+        $message = 'Failed to send reminder. Please check limits and try again.';
+        if ($signer->status === 'cancelled') {
+            $message = 'Cannot send reminder. Signature has been cancelled.';
+        } elseif ($signer->status === 'signed') {
+            $message = 'Cannot send reminder. Document has already been signed.';
+        } elseif ($this->signatureService->isReminderCooldownActive($signer)) {
+            $message = $this->signatureService->reminderCooldownMessage($signer);
+        }
+
+        if ($wantsJson) {
+            return response()->json([
+                'success' => false,
+                'message' => $message,
+            ], 422);
+        }
+
+        return back()->with('error', $message);
     }
 
     public function cancelSignature(Request $request, $id)

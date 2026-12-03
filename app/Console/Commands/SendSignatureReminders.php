@@ -63,9 +63,9 @@ class SendSignatureReminders extends Command
                         continue;
                     }
                     
-                    // Check if max reminders already sent
-                    if ($signer->reminder_count >= 3) {
-                        $this->comment("  ⏭️  Skipped {$signer->email} (max reminders reached)");
+                    // First 3: 10-minute cooldown; after that: 24-hour cooldown
+                    if ($signatureService->isReminderCooldownActive($signer)) {
+                        $this->comment("  ⏭️  Skipped {$signer->email} (cooldown)");
                         $skippedCount++;
                         continue;
                     }

@@ -2433,17 +2433,15 @@ class DocumentController extends Controller
             return redirect()->back()->with('error', 'Document is already signed.');
         }
 
-        // Check if we can send a reminder (limit to 3 reminders, 24 hours apart)
-        if ($signer->reminder_count >= 3) {
-            return redirect()->back()->with('error', 'Maximum reminders already sent.');
-        }
+        $signatureService = app(\App\Services\SignatureService::class);
 
-        if ($signer->last_reminder_sent_at?->isAfter(now()->subHours(24))) {
-            return redirect()->back()->with('error', 'Please wait 24 hours between reminders.');
+        // First 3 reminders: 10 minutes apart; after that: 24 hours apart
+        if ($signatureService->isReminderCooldownActive($signer)) {
+            return redirect()->back()->with('error', $signatureService->reminderCooldownMessage($signer));
         }
 
         // Send reminder email via SignatureService (Zoho/SES routing + proper From)
-        app(\App\Services\SignatureService::class)->remind($signer);
+        $signatureService->remind($signer);
 
         return redirect()->back()->with('success', 'Reminder sent successfully!');
         } catch (\Exception $e) {
