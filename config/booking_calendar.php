@@ -29,6 +29,25 @@ return [
     */
     'default_website_calendar_type' => env('BOOKING_CALENDAR_DEFAULT_WEBSITE_TYPE', 'ajay'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Temporary Ajay CRM booking blackout (no website API)
+    |--------------------------------------------------------------------------
+    |
+    | Blocks Schedule Appointment + reschedule/assign-to-Ajay in Legal CRM only
+    | for the inclusive Melbourne date range below. Other consultants are unaffected.
+    |
+    */
+    'ajay_booking_blackout' => [
+        'enabled' => filter_var(env('BOOKING_AJAY_BLACKOUT_ENABLED', true), FILTER_VALIDATE_BOOL),
+        'from' => env('BOOKING_AJAY_BLACKOUT_FROM', '2026-12-04'),
+        'to' => env('BOOKING_AJAY_BLACKOUT_TO', '2027-01-03'),
+        'message' => env(
+            'BOOKING_AJAY_BLACKOUT_MESSAGE',
+            'Ajay is unavailable from 4 Dec 2026 to 3 Jan 2027. Please choose another date or consultant.'
+        ),
+    ],
+
     /**
      * When true, the calendar JSON feed includes appointments in FullCalendar’s visible [start, end) window
      * even if they are before “today” (e.g. earlier days in the current month). When false (default),

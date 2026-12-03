@@ -1718,6 +1718,7 @@ $(document).ready(function() {
         csrfToken: @json(csrf_token()),
         currentDate: @json(date('Y-m-d')),
         appId: @json(($_GET['appid'] ?? '')),
+        ajayBookingBlackout: @json(\App\Support\AjayBookingBlackout::clientConfig()),
         invoiceChargeTypes: @json(\App\Support\InvoiceChargeTypes::options()),
         // AWS Configuration for document URLs
         aws: {
@@ -1839,6 +1840,13 @@ $(document).ready(function() {
 @foreach ($cdnActiveLazyPaths as $cdnScriptPath)
 <script src="{{ URL::asset($cdnScriptPath) }}"></script>
 @endforeach
+{{-- Ajay CRM leave blackout (Schedule Appointment calendar) --}}
+<script>
+    window.AjayBookingBlackout = (window.ClientDetailConfig && window.ClientDetailConfig.ajayBookingBlackout)
+        ? window.ClientDetailConfig.ajayBookingBlackout
+        : @json(\App\Support\AjayBookingBlackout::clientConfig());
+</script>
+<script src="{{ URL::asset('js/ajay-booking-blackout.js') }}?v={{ @filemtime(public_path('js/ajay-booking-blackout.js')) ?: time() }}"></script>
 {{-- appointments.js: modal booking from any tab --}}
 <script src="{{ URL::asset('js/crm/clients/modules/appointments.js') }}?v={{ @filemtime(public_path('js/crm/clients/modules/appointments.js')) ?: time() }}"></script>
 {{-- notes.js: Add Notes hero button is available on every tab --}}

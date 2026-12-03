@@ -404,6 +404,7 @@
 </div>
 
 <!-- Cancellation Confirmation Modal is in event-modals partial -->
+<script src="{{ asset('js/ajay-booking-blackout.js') }}?v={{ @filemtime(public_path('js/ajay-booking-blackout.js')) ?: time() }}"></script>
 
 <script>
 // Globals from layout @@vite(['resources/js/app.js']). Deferred modules run before DOMContentLoaded,
@@ -466,6 +467,7 @@ $consultantsArray = $consultants->groupBy('id')->map(function($group) {
 const consultantsData = @json($consultantsArray);
 /** Base URL for /booking routes (works when app lives in a subdirectory, e.g. /BansalLaw_CRM/public). */
 const BOOKING_WEB_BASE = @json(rtrim(url('/booking'), '/'));
+window.AjayBookingBlackout = @json(\App\Support\AjayBookingBlackout::clientConfig());
 
 function sleepMs(ms) {
     return new Promise(function (resolve) { setTimeout(resolve, ms); });
@@ -1025,6 +1027,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                 <input type="date" class="form-control" id="rescheduleDate-${slotKey}"
                                        value="${escapeHtml(melbourneDate)}"
                                        data-original-date="${escapeHtml(melbourneDate)}"
+                                       data-consultant-id="${escapeHtml(stableConsultantId)}"
                                        onchange="validateWeekendDate(this, '${slotKey}')">
                             </div>
                             <div class="col-md-4">
@@ -3487,6 +3490,18 @@ document.addEventListener('DOMContentLoaded', function() {
         
         const select = document.getElementById('consultantSelect-' + slotKey);
         const stableConsultantId = select ? (select.getAttribute('data-stable-consultant-id') || '') : '';
+        const dateInput = document.getElementById(`rescheduleDate-${slotKey}`);
+        const apptDate = dateInput
+            ? (dateInput.value || dateInput.getAttribute('data-original-date') || '')
+            : '';
+        if (
+            window.AjayBookingBlackoutUtil &&
+            window.AjayBookingBlackoutUtil.blocksConsultantOnDate(consultantId, apptDate)
+        ) {
+            if (select) select.value = stableConsultantId;
+            showAlert('warning', window.AjayBookingBlackoutUtil.message());
+            return;
+        }
         if (!confirm('Are you sure you want to change the consultant? This will move the appointment to a different calendar.')) {
             if (select) select.value = stableConsultantId;
             return;
@@ -3629,6 +3644,19 @@ document.addEventListener('DOMContentLoaded', function() {
             showAlert('warning', 'Weekends (Saturday and Sunday) are not available for appointments. Please select a weekday.');
             // Reset to original date
             dateInput.value = originalDate;
+            return;
+        }
+
+        const consultantSelect = document.getElementById(`consultantSelect-${slotKey}`);
+        const consultantId = (consultantSelect && consultantSelect.value)
+            || dateInput.getAttribute('data-consultant-id')
+            || '';
+        if (
+            window.AjayBookingBlackoutUtil &&
+            window.AjayBookingBlackoutUtil.blocksConsultantOnDate(consultantId, newDate)
+        ) {
+            dateInput.value = originalDate;
+            showAlert('warning', window.AjayBookingBlackoutUtil.message());
             return;
         }
         

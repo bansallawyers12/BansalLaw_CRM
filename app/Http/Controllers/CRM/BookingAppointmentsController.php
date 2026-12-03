@@ -1864,6 +1864,16 @@ class BookingAppointmentsController extends Controller
                 'consultant_id' => 'required|exists:appointment_consultants,id'
             ]);
 
+            if (\App\Support\AjayBookingBlackout::blocksConsultantId(
+                $request->consultant_id,
+                $appointment->appointment_datetime
+            )) {
+                return response()->json([
+                    'success' => false,
+                    'message' => \App\Support\AjayBookingBlackout::message(),
+                ], 422);
+            }
+
             $oldConsultantId = $appointment->consultant_id;
             $appointment->consultant_id = $request->consultant_id;
 
@@ -2114,6 +2124,17 @@ class BookingAppointmentsController extends Controller
         }
 
         if ($datetimeChanged) {
+            if (\App\Support\AjayBookingBlackout::blocksConsultantId(
+                $appointment->consultant_id,
+                $newDatetime
+            )) {
+                return $this->handleUpdateError(
+                    $request,
+                    \App\Support\AjayBookingBlackout::message(),
+                    422
+                );
+            }
+
             $slotStart = $newDatetime->copy()->startOfMinute();
             $slotEnd = $slotStart->copy()->addMinute();
             $sameTimeExists = BookingAppointment::query()

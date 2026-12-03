@@ -273,7 +273,9 @@
     window.consultantsData = @json($bookingConsultants ?? []);
     window.BOOKING_WEB_BASE = @json(rtrim(url('/booking'), '/'));
     window.DASHBOARD_CALENDAR_TYPES = @json($calendarTypeOptions ?? \App\Services\StaffPersonalCalendarFeedService::CALENDAR_TYPES);
+    window.AjayBookingBlackout = @json(\App\Support\AjayBookingBlackout::clientConfig());
 </script>
+<script src="{{ asset('js/ajay-booking-blackout.js') }}?v={{ @filemtime(public_path('js/ajay-booking-blackout.js')) ?: time() }}"></script>
 <script src="{{ asset('js/dashboard.js') }}?v={{ @filemtime(public_path('js/dashboard.js')) ?: time() }}"></script>
 <script src="{{ asset('js/crm/dashboard/add-task-popover.js') }}?v={{ @filemtime(public_path('js/crm/dashboard/add-task-popover.js')) ?: time() }}"></script>
 <script src="{{ asset('js/crm/dashboard/dashboard-page.js') }}?v={{ @filemtime(public_path('js/crm/dashboard/dashboard-page.js')) ?: time() }}"></script>

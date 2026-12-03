@@ -256,6 +256,8 @@
               escapeHtml(when.date) +
               '" data-original-date="' +
               escapeHtml(when.date) +
+              '" data-consultant-id="' +
+              escapeHtml(props.consultant_id != null ? String(props.consultant_id) : '') +
               '"></div><div class="col-md-4"><label class="small mb-1">Appointment Time</label>' +
               '<input type="time" class="form-control form-control-sm" id="rescheduleTime-' +
               slotKey +
@@ -561,6 +563,22 @@
     function updateConsultant(appointmentId, consultantId, selectEl) {
         if (!consultantId) return;
         var stable = selectEl ? selectEl.getAttribute('data-stable-consultant-id') || '' : '';
+        var slotKey = '';
+        if (selectEl && selectEl.id && selectEl.id.indexOf('consultantSelect-') === 0) {
+            slotKey = selectEl.id.slice('consultantSelect-'.length);
+        }
+        var dateEl = slotKey ? document.getElementById('rescheduleDate-' + slotKey) : null;
+        var apptDate = dateEl
+            ? dateEl.value || dateEl.getAttribute('data-original-date') || ''
+            : '';
+        if (
+            window.AjayBookingBlackoutUtil &&
+            window.AjayBookingBlackoutUtil.blocksConsultantOnDate(consultantId, apptDate)
+        ) {
+            if (selectEl) selectEl.value = stable;
+            showToast('warning', window.AjayBookingBlackoutUtil.message());
+            return;
+        }
         if (!window.confirm('Are you sure you want to change the consultant? This will move the appointment to a different calendar.')) {
             if (selectEl) selectEl.value = stable;
             return;
@@ -588,6 +606,19 @@
         if (date && (new Date(date + 'T12:00:00').getDay() === 0 || new Date(date + 'T12:00:00').getDay() === 6)) {
             dateEl.value = dateEl.getAttribute('data-original-date') || '';
             showToast('warning', 'Weekends (Saturday and Sunday) are not available for appointments. Please select a weekday.');
+            return;
+        }
+        var consultantSelect = document.getElementById('consultantSelect-' + slotKey);
+        var consultantId =
+            (consultantSelect && consultantSelect.value) ||
+            dateEl.getAttribute('data-consultant-id') ||
+            '';
+        if (
+            window.AjayBookingBlackoutUtil &&
+            window.AjayBookingBlackoutUtil.blocksConsultantOnDate(consultantId, date)
+        ) {
+            dateEl.value = dateEl.getAttribute('data-original-date') || '';
+            showToast('warning', window.AjayBookingBlackoutUtil.message());
             return;
         }
         if (

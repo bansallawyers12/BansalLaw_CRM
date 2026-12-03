@@ -78,6 +78,29 @@
 
     $(document).ready(function() {
         var duration, daysOfWeek, starttime, endtime, disabledtimeslotes, timeslotLabelsFromBackend;
+
+        // When Ajay is selected, clear any blackout date already picked and redraw Flatpickr disables
+        $(document).on('change', '#add_appointment_consultant_id', function() {
+            var util = window.AjayBookingBlackoutUtil;
+            if (!util || !util.isEnabled()) {
+                return;
+            }
+            var selectedDate = $('#timeslot_col_date').val();
+            if (selectedDate && util.blocksConsultantOnDate($(this).val(), selectedDate)) {
+                if (_appointmentFlatpickr) {
+                    _appointmentFlatpickr.clear();
+                }
+                $('.showselecteddate').html('');
+                $('input[name="date"]').val('');
+                $('#timeslot_col_date').val('');
+                $('#timeslot_col_time').val('');
+                $('.timeslots').html('');
+                alert(util.message());
+            }
+            if (_appointmentFlatpickr && typeof _appointmentFlatpickr.redraw === 'function') {
+                _appointmentFlatpickr.redraw();
+            }
+        });
         var _appointmentFlatpickr = null; // Flatpickr instance for #datetimepicker
         var safeParse = typeof window.safeParseJsonResponse === 'function' ? window.safeParseJsonResponse : function(r) {
             if (typeof r === 'object' && r !== null) return r;
@@ -303,6 +326,12 @@
                                     });
                                 }
                                 disabledDates.forEach(function(d) { disableRules.push(d); });
+                                // CRM-only Ajay leave blackout (4 Dec 2026 – 3 Jan 2027) when Ajay is selected
+                                if (window.AjayBookingBlackoutUtil && window.AjayBookingBlackoutUtil.isEnabled()) {
+                                    disableRules.push(window.AjayBookingBlackoutUtil.flatpickrDisableFn(function() {
+                                        return $('#add_appointment_consultant_id').val();
+                                    }));
+                                }
 
                                 // Initialize Flatpickr inline calendar
                                 _appointmentFlatpickr = flatpickr('#datetimepicker', {
@@ -314,6 +343,22 @@
                                     onChange: function(selectedDates, dateStr) {
                                         var date = dateStr;
                                         var checked_date = selectedDates[0].toLocaleDateString('en-US');
+
+                                        if (
+                                            window.AjayBookingBlackoutUtil &&
+                                            window.AjayBookingBlackoutUtil.blocksConsultantOnDate(
+                                                $('#add_appointment_consultant_id').val(),
+                                                selectedDates[0]
+                                            )
+                                        ) {
+                                            _appointmentFlatpickr.clear();
+                                            $('.showselecteddate').html('');
+                                            $('input[name="date"]').val('');
+                                            $('#timeslot_col_date').val('');
+                                            $('.timeslots').html('');
+                                            alert(window.AjayBookingBlackoutUtil.message());
+                                            return;
+                                        }
 
                                         $('.showselecteddate').html(date);
                                         $('input[name="date"]').val(date);
@@ -804,6 +849,20 @@
                     flag = 0;
 
                     $('.timeslot_col_date_time').after('<span class="custom-error" role="alert">Date and Time is required</span>');
+
+                } else if (
+                    window.AjayBookingBlackoutUtil &&
+                    window.AjayBookingBlackoutUtil.blocksConsultantOnDate(
+                        $('#add_appointment_consultant_id').val(),
+                        timeslot_col_date
+                    )
+                ) {
+                    flag = 0;
+                    $('.timeslot_col_date_time').after(
+                        '<span class="custom-error" role="alert">' +
+                        $('<div>').text(window.AjayBookingBlackoutUtil.message()).html() +
+                        '</span>'
+                    );
 
                 }
 

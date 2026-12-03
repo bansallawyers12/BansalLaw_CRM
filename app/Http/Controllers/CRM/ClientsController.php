@@ -5252,6 +5252,14 @@ class ClientsController extends Controller
                 }
             }
 
+            if (\App\Support\AjayBookingBlackout::blocks($consultant, $appointmentDateTime)) {
+                return response()->json([
+                    'status' => false,
+                    'success' => false,
+                    'message' => \App\Support\AjayBookingBlackout::message(),
+                ], 422);
+            }
+
             $specificService = $product['specific_service'];
 
             // Prepare appointment data for Bansal API
