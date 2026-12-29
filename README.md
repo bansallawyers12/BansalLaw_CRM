@@ -183,7 +183,7 @@ Versions below match the current `composer.lock` / `package.json` (Jul 2026). Re
 
 | Requirement | Version |
 |-------------|---------|
-| PHP | ^8.5 (platform pin: 8.5.14) |
+| PHP | ^8.5 (8.5 and 8.6; platform pin: 8.5.14) |
 | Node.js | >= 22.0.0 (see `.nvmrc`) |
 | npm | >= 11.0.0 |
 | PostgreSQL | 12+ (primary) |
@@ -207,7 +207,7 @@ Versions below match the current `composer.lock` / `package.json` (Jul 2026). Re
 | `yajra/laravel-datatables-oracle` | 13.1.5 | Server-side DataTables |
 | `kyslik/column-sortable` | 8.0.0 | Sortable table columns |
 | `guzzlehttp/guzzle` | 7.15.1 | HTTP client |
-| `ezyang/htmlpurifier` | 4.19.0 | HTML sanitization |
+| `ezyang/htmlpurifier` | 4.19.2 (upstream master with PHP 8.6 support) | HTML sanitization |
 
 ### Frontend (npm)
 

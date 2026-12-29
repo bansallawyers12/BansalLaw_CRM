@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a0ce27b1c742571cd83341dbb37969d6",
+    "content-hash": "ae84ddbb7d461667a3d54842aba933f5",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -972,20 +972,20 @@
         },
         {
             "name": "ezyang/htmlpurifier",
-            "version": "v4.19.1",
+            "version": "dev-master",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ezyang/htmlpurifier.git",
-                "reference": "5e0539132d934f936fbae2c88b55d58f9438623f"
+                "reference": "4a7c7b82544c5afe5d36b87807c15ce277190495"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ezyang/htmlpurifier/zipball/5e0539132d934f936fbae2c88b55d58f9438623f",
-                "reference": "5e0539132d934f936fbae2c88b55d58f9438623f",
+                "url": "https://api.github.com/repos/ezyang/htmlpurifier/zipball/4a7c7b82544c5afe5d36b87807c15ce277190495",
+                "reference": "4a7c7b82544c5afe5d36b87807c15ce277190495",
                 "shasum": ""
             },
             "require": {
-                "php": "~5.6.0 || ~7.0.0 || ~7.1.0 || ~7.2.0 || ~7.3.0 || ~7.4.0 || ~8.0.0 || ~8.1.0 || ~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0"
+                "php": "~5.6.0 || ~7.0.0 || ~7.1.0 || ~7.2.0 || ~7.3.0 || ~7.4.0 || ~8.0.0 || ~8.1.0 || ~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0"
             },
             "require-dev": {
                 "cerdic/css-tidy": "^1.7 || ^2.0",
@@ -997,6 +997,7 @@
                 "ext-iconv": "Converts text to and from non-UTF-8 encodings",
                 "ext-tidy": "Used for pretty-printing HTML"
             },
+            "default-branch": true,
             "type": "library",
             "autoload": {
                 "files": [
@@ -1027,9 +1028,9 @@
             ],
             "support": {
                 "issues": "https://github.com/ezyang/htmlpurifier/issues",
-                "source": "https://github.com/ezyang/htmlpurifier/tree/v4.19.1"
+                "source": "https://github.com/ezyang/htmlpurifier/tree/master"
             },
-            "time": "2026-09-15T15:42:51+00:00"
+            "time": "2026-11-11T02:52:42+00:00"
         },
         {
             "name": "fruitcake/php-cors",
@@ -10907,9 +10908,18 @@
             "time": "2026-12-05T12:29:41+00:00"
         }
     ],
-    "aliases": [],
+    "aliases": [
+        {
+            "package": "ezyang/htmlpurifier",
+            "version": "9999999-dev",
+            "alias": "4.19.2",
+            "alias_normalized": "4.19.2.0"
+        }
+    ],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "ezyang/htmlpurifier": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
