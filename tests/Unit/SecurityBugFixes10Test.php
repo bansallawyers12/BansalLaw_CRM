@@ -20,7 +20,6 @@ class SecurityBugFixes10Test extends TestCase
         $controller = new AdminLoginController();
         $reflector = new \ReflectionClass($controller);
         $method = $reflector->getMethod('authenticated');
-        $method->setAccessible(true);
 
         $source = file_get_contents((new \ReflectionClass(AdminLoginController::class))->getFileName());
         $authenticatedPos = strpos($source, 'public function authenticated');
@@ -39,7 +38,6 @@ class SecurityBugFixes10Test extends TestCase
         $controller = new AdminLoginController();
         $reflector = new \ReflectionClass($controller);
         $method = $reflector->getMethod('attemptLogin');
-        $method->setAccessible(true);
 
         $request = Request::create('/login', 'POST', [
             'email' => 'test@example.com',

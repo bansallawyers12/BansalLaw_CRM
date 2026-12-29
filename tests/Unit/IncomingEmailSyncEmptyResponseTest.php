@@ -70,7 +70,6 @@ class IncomingEmailSyncEmptyResponseTest extends TestCase
     {
         $service = $this->app->make(IncomingEmailSyncService::class);
         $method = new ReflectionMethod(IncomingEmailSyncService::class, 'syncMailboxFolder');
-        $method->setAccessible(true);
 
         return $method->invoke(
             $service,

@@ -22,7 +22,6 @@ class VerifyCsrfTokenTest extends TestCase
     {
         $reflection = new ReflectionClass(VerifyCsrfToken::class);
         $prop = $reflection->getProperty('except');
-        $prop->setAccessible(true);
         $middleware = app(VerifyCsrfToken::class);
 
         return $prop->getValue($middleware);
@@ -35,7 +34,6 @@ class VerifyCsrfTokenTest extends TestCase
     {
         $reflection = new ReflectionClass(BaseVerifyCsrfToken::class);
         $method = $reflection->getMethod('inExceptArray');
-        $method->setAccessible(true);
         $middleware = app(VerifyCsrfToken::class);
 
         return $method->invoke($middleware, $request);
@@ -114,7 +112,6 @@ class VerifyCsrfTokenTest extends TestCase
 
         $reflection = new ReflectionClass(BaseVerifyCsrfToken::class);
         $method = $reflection->getMethod('tokensMatch');
-        $method->setAccessible(true);
         $middleware = app(VerifyCsrfToken::class);
 
         // Missing token fails

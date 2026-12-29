@@ -33,7 +33,6 @@ class LegacyDocHtmlPreviewLayoutTest extends TestCase
         $svc = new LegacyDocHtmlPreviewService();
         $ref = new \ReflectionClass($svc);
         $render = $ref->getMethod('renderStructuredHtml');
-        $render->setAccessible(true);
         $html = $render->invoke($svc, $text);
 
         $this->assertStringContainsString('doc-party', $html);

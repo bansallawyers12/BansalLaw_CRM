@@ -70,7 +70,6 @@ class SubmitSignaturesUrlBasedDocumentTest extends TestCase
         $img = imagecreatetruecolor(50, 50);
         imagepng($img);
         $rawPng = ob_get_clean();
-        imagedestroy($img);
         $dummySigPng = 'data:image/png;base64,' . base64_encode($rawPng);
 
         $response = $this->post(route('public.documents.submitSignatures', ['document' => $document->id]), [

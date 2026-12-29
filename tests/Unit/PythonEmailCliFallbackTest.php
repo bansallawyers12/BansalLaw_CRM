@@ -22,7 +22,6 @@ class PythonEmailCliFallbackTest extends TestCase
     {
         $fallback = new PythonEmailCliFallback();
         $method = new ReflectionMethod(PythonEmailCliFallback::class, 'extractJsonPayload');
-        $method->setAccessible(true);
 
         $raw = "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\n"
             . '{"success":true,"subject":"Hello"}';

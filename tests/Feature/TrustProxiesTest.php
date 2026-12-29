@@ -29,7 +29,6 @@ class TrustProxiesTest extends TestCase
         $kernel = app(Kernel::class);
         $reflection = new ReflectionClass($kernel);
         $prop = $reflection->getProperty('middleware');
-        $prop->setAccessible(true);
         $middleware = $prop->getValue($kernel);
 
         $this->assertContains(

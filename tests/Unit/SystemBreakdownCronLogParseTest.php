@@ -36,7 +36,6 @@ LOG;
     {
         $service = new SystemBreakdownService;
         $method = new ReflectionMethod(SystemBreakdownService::class, 'parsePlainLogLines');
-        $method->setAccessible(true);
 
         return $method->invoke($service, $content, 50, null, null, $relativePath);
     }

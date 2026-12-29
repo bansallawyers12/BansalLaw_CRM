@@ -36,7 +36,6 @@ class SentSyncAvailabilityFloorTest extends TestCase
     {
         $service = app(IncomingEmailSyncService::class);
         $method = new \ReflectionMethod(IncomingEmailSyncService::class, 'clampSentSyncSince');
-        $method->setAccessible(true);
 
         $fromNull = $method->invoke($service, null);
         $this->assertSame('2026-08-12', $fromNull->toDateString());

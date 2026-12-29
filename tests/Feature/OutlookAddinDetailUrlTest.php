@@ -36,7 +36,6 @@ class OutlookAddinDetailUrlTest extends TestCase
 
         $controller = app(OutlookAddinController::class);
         $method = new \ReflectionMethod($controller, 'alreadyExistsResponse');
-        $method->setAccessible(true);
         /** @var \Illuminate\Http\JsonResponse $response */
         $response = $method->invoke($controller, $email, (int) $client->id, 0);
 
@@ -83,7 +82,6 @@ class OutlookAddinDetailUrlTest extends TestCase
 
         $controller = app(OutlookAddinController::class);
         $method = new \ReflectionMethod($controller, 'alreadyExistsResponse');
-        $method->setAccessible(true);
         $response = $method->invoke($controller, $email, (int) $client->id, (int) $matter->id);
         $detailUrl = (string) ($response->getData(true)['detail_url'] ?? '');
 

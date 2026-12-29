@@ -14,7 +14,6 @@ class ZohoImapSentFolderResolutionTest extends TestCase
     {
         $fetcher = new ZohoImapFetcher();
         $method = new ReflectionMethod(ZohoImapFetcher::class, 'folderNameLooksLikeSent');
-        $method->setAccessible(true);
 
         $this->assertTrue($method->invoke($fetcher, 'Sent'));
         $this->assertTrue($method->invoke($fetcher, 'sent items'));

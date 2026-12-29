@@ -228,7 +228,6 @@ class AjayCalendarParityTest extends TestCase
         $service = new EmailCalendarMergeService();
         $ref = new \ReflectionClass($service);
         $method = $ref->getMethod('findExistingHearingId');
-        $method->setAccessible(true);
 
         $this->assertNull($method->invoke($service, 9001, '2026-08-30', null));
         $this->assertSame((int) $timed->id, $method->invoke($service, 9001, '2026-08-30', '10:00'));

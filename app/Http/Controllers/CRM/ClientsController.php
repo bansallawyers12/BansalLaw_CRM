@@ -1572,7 +1572,6 @@ class ClientsController extends Controller
 			$finfo = finfo_open(FILEINFO_MIME_TYPE);
 			if ($finfo) {
 				$detectedMime = @finfo_buffer($finfo, $bytes);
-				finfo_close($finfo);
 			}
 		}
 

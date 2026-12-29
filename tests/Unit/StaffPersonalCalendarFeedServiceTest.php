@@ -119,7 +119,6 @@ class StaffPersonalCalendarFeedServiceTest extends TestCase
         ]);
 
         $method = new \ReflectionMethod(StaffPersonalCalendarFeedService::class, 'bookingCalendarImportantEvents');
-        $method->setAccessible(true);
 
         $rows = $method->invoke($this->service(), 'ajay', $request);
 
@@ -148,7 +147,6 @@ class StaffPersonalCalendarFeedServiceTest extends TestCase
     public function deduplicate_events_removes_same_booking_and_cross_source_slot_duplicates(): void
     {
         $method = new \ReflectionMethod(StaffPersonalCalendarFeedService::class, 'deduplicateEvents');
-        $method->setAccessible(true);
 
         $rows = $method->invoke($this->service(), [
             [
@@ -298,7 +296,6 @@ class StaffPersonalCalendarFeedServiceTest extends TestCase
         ]));
 
         $method = new \ReflectionMethod(StaffPersonalCalendarFeedService::class, 'clientDisplayName');
-        $method->setAccessible(true);
 
         $this->assertSame(
             'The Trustee for BANSAL EDUCATION GROUP TRUST',
@@ -306,7 +303,7 @@ class StaffPersonalCalendarFeedServiceTest extends TestCase
         );
 
         $feedMethod = new \ReflectionMethod(StaffCalendarFeedService::class, 'clientDisplayName');
-        $feedMethod->setAccessible(true);
+
         $this->assertSame(
             'The Trustee for BANSAL EDUCATION GROUP TRUST',
             $feedMethod->invoke(new StaffCalendarFeedService(), $client)
@@ -324,7 +321,6 @@ class StaffPersonalCalendarFeedServiceTest extends TestCase
         ]);
 
         $method = new \ReflectionMethod(StaffPersonalCalendarFeedService::class, 'clientDisplayName');
-        $method->setAccessible(true);
 
         $this->assertSame('Ankit Bansal', $method->invoke($this->service(), $client));
     }

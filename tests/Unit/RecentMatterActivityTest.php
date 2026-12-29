@@ -16,7 +16,6 @@ class RecentMatterActivityTest extends TestCase
         $matter = new ClientMatter(['updated_at_type' => $updatedAtType]);
 
         $method = new ReflectionMethod(DashboardService::class, 'activityTypeFromMatter');
-        $method->setAccessible(true);
 
         $this->assertSame(
             $expected,
@@ -41,7 +40,6 @@ class RecentMatterActivityTest extends TestCase
     {
         $service = new DashboardService();
         $method = new ReflectionMethod(DashboardService::class, 'matterHasUpcomingDeadline');
-        $method->setAccessible(true);
 
         $matter = new ClientMatter(['deadline' => $deadline]);
         [$deadlineStart, $deadlineEnd] = (new ReflectionMethod(DashboardService::class, 'upcomingDeadlineDateRange'))
@@ -78,7 +76,6 @@ class RecentMatterActivityTest extends TestCase
         ]);
 
         $method = new ReflectionMethod(DashboardService::class, 'activityFromLog');
-        $method->setAccessible(true);
 
         $result = $method->invoke(new DashboardService(), $log);
 
@@ -99,7 +96,6 @@ class RecentMatterActivityTest extends TestCase
     public function test_pick_activity_log_prefers_matter_reference_in_subject(): void
     {
         $method = new ReflectionMethod(DashboardService::class, 'pickActivityLogForMatter');
-        $method->setAccessible(true);
 
         $clientLogs = collect([
             new \App\Models\ActivitiesLog(['id' => 20, 'subject' => 'Email for OTHER2600001']),

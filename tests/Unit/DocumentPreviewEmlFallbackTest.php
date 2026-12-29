@@ -14,7 +14,6 @@ class DocumentPreviewEmlFallbackTest extends TestCase
     {
         $ctrl = app(ClientDocumentsController::class);
         $method = new ReflectionMethod($ctrl, 'isEmlOrMimeContent');
-        $method->setAccessible(true);
 
         $eml1 = "MIME-Version: 1.0\r\nDate: Wed, 26 Nov 2025 14:42:00 +1100\r\nFrom: test@example.com\r\n\r\nHello";
         $eml2 = "From: \"Sender\" <sender@example.com>\r\nSubject: Test\r\n\r\nBody";
@@ -30,7 +29,6 @@ class DocumentPreviewEmlFallbackTest extends TestCase
     {
         $ctrl = app(ClientDocumentsController::class);
         $method = new ReflectionMethod($ctrl, 'convertHtmlToPdf');
-        $method->setAccessible(true);
 
         $html = '<html><body><h1>Email Preview Test</h1><p>This is a test paragraph.</p></body></html>';
         $pdf = $method->invoke($ctrl, $html, null);
