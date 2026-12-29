@@ -10,7 +10,7 @@ version: 0.2
 phases:
   install:
     runtime-versions:
-      php: 8.4
+      php: 8.5
       nodejs: 22
     commands:
       # Provide a minimal .env so Composer's post-install hook (package:discover) can run.
