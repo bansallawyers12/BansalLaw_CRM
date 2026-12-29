@@ -8,7 +8,7 @@ class Utf8Helper
      * Safely sanitize a string for UTF-8 encoding
      * This function ensures the string is valid UTF-8 without breaking existing functionality
      *
-     * @param string|null $input
+     * @param  string|null  $input
      * @return string
      */
     public static function safeSanitize($input)
@@ -41,10 +41,10 @@ class Utf8Helper
             return $cleaned;
         }
 
-        // Strategy 4: Use PHP's filter to remove invalid sequences
-        if (function_exists('filter_var')) {
-            $filtered = filter_var($input, FILTER_SANITIZE_STRING, FILTER_FLAG_STRIP_HIGH);
-            if ($filtered !== false && mb_check_encoding($filtered, 'UTF-8')) {
+        // Strategy 4: Replace invalid UTF-8 sequences
+        if (function_exists('mb_scrub')) {
+            $filtered = mb_scrub($input, 'UTF-8');
+            if (mb_check_encoding($filtered, 'UTF-8')) {
                 return $filtered;
             }
         }
@@ -52,51 +52,52 @@ class Utf8Helper
         // Strategy 5: Last resort - remove non-printable characters
         $sanitized = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]/', '', $input);
         $sanitized = mb_convert_encoding($sanitized, 'UTF-8', 'UTF-8');
-        
+
         return $sanitized ?: '';
     }
 
     /**
      * Safely prepare HTML content with UTF-8 encoding
      *
-     * @param string|null $input
-     * @param int $flags
+     * @param  string|null  $input
+     * @param  int  $flags
      * @return string
      */
     public static function safeHtmlSpecialChars($input, $flags = ENT_QUOTES)
     {
         $sanitized = self::safeSanitize($input);
+
         return htmlspecialchars($sanitized, $flags, 'UTF-8');
     }
 
     /**
      * Safely truncate string while preserving UTF-8 encoding
      *
-     * @param string|null $input
-     * @param int $length
-     * @param string $suffix
+     * @param  string|null  $input
+     * @param  int  $length
+     * @param  string  $suffix
      * @return string
      */
     public static function safeTruncate($input, $length = 190, $suffix = '...')
     {
         $sanitized = self::safeSanitize($input);
-        
+
         if (mb_strlen($sanitized, 'UTF-8') <= $length) {
             return $sanitized;
         }
-        
-        return mb_substr($sanitized, 0, $length, 'UTF-8') . $suffix;
+
+        return mb_substr($sanitized, 0, $length, 'UTF-8').$suffix;
     }
 
     /**
      * Validate and clean data array for DataTables
      *
-     * @param array $data
+     * @param  array  $data
      * @return array
      */
     public static function cleanDataTableArray($data)
     {
-        if (!is_array($data)) {
+        if (! is_array($data)) {
             return [];
         }
 
@@ -110,7 +111,7 @@ class Utf8Helper
                 $cleaned[$key] = $value;
             }
         }
-        
+
         return $cleaned;
     }
 }
