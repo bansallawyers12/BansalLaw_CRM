@@ -334,7 +334,7 @@ class LeadSpreadsheetImportService
         $headers = null;
         $rows = [];
 
-        while (($data = fgetcsv($handle)) !== false) {
+        while (($data = fgetcsv($handle, escape: '\\')) !== false) {
             if ($this->isEmptyRow($data)) {
                 continue;
             }
@@ -666,8 +666,8 @@ class LeadSpreadsheetImportService
             return '';
         }
 
-        fputcsv($stream, $headers);
-        fputcsv($stream, $sample);
+        fputcsv($stream, $headers, escape: '\\');
+        fputcsv($stream, $sample, escape: '\\');
         rewind($stream);
         $content = stream_get_contents($stream) ?: '';
         fclose($stream);

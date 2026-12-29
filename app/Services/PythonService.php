@@ -575,7 +575,7 @@ class PythonService
     /**
      * Retry a request with exponential backoff
      */
-    private function retryRequest(callable $request, int $maxRetries = null): mixed
+    private function retryRequest(callable $request, ?int $maxRetries = null): mixed
     {
         $maxRetries = $maxRetries ?? $this->maxRetries;
         $attempt = 0;

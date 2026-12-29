@@ -129,7 +129,7 @@ class ActivitySearchService
                 'Subject',
                 'Description',
                 'Follow-up Date',
-            ]);
+            ], escape: '\\');
 
             $baseQuery->clone()->lazy($chunkSize)->each(function ($activity) use ($file) {
                 $assignerName = trim(($activity->creator_first_name ?? '') . ' ' . ($activity->creator_last_name ?? ''));
@@ -161,7 +161,7 @@ class ActivitySearchService
                     $activity->subject ?? '',
                     strip_tags($activity->description ?? ''),
                     $followupDate ? Carbon::parse($followupDate)->format('Y-m-d H:i:s') : '',
-                ]);
+                ], escape: '\\');
             });
 
             fclose($file);

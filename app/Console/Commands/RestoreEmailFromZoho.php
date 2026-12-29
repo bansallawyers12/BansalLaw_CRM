@@ -23,7 +23,7 @@ class RestoreEmailFromZoho extends Command
         $isLocalLike = app()->environment(['local', 'testing']);
         if (! $isLocalLike && ! $this->option('force')) {
             $this->error('Refusing to run in ' . app()->environment() . ' without --force.');
-            $this->line('Example: php83 artisan emails:restore-from-zoho {id} --force');
+            $this->line('Example: php artisan emails:restore-from-zoho {id} --force');
             $this->warn('Use the production email_logs.id (local ids may differ).');
 
             return self::FAILURE;

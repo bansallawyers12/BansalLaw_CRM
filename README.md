@@ -183,7 +183,7 @@ Versions below match the current `composer.lock` / `package.json` (Jul 2026). Re
 
 | Requirement | Version |
 |-------------|---------|
-| PHP | ^8.3 (platform pin: 8.3.31) |
+| PHP | ^8.4 (platform pin: 8.4.29) |
 | Node.js | >= 22.0.0 (see `.nvmrc`) |
 | npm | >= 11.0.0 |
 | PostgreSQL | 12+ (primary) |

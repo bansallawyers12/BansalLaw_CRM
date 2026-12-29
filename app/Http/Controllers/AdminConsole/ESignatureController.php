@@ -142,7 +142,7 @@ class ESignatureController extends Controller
                 'Priority',
                 'Associated With',
                 'Due Date'
-            ]);
+            ], escape: '\\');
             
             // Data rows
             foreach ($documents as $doc) {
@@ -171,7 +171,7 @@ class ESignatureController extends Controller
                         'normal',
                         $association,
                         'N/A'
-                    ]);
+                    ], escape: '\\');
                 }
             }
             

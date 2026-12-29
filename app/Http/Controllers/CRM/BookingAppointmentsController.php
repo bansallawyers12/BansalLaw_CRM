@@ -2900,7 +2900,7 @@ class BookingAppointmentsController extends Controller
                 'Payment Status',
                 'Amount',
                 'Synced At'
-            ]);
+            ], escape: '\\');
 
             // Data
             foreach ($appointments as $apt) {
@@ -2919,7 +2919,7 @@ class BookingAppointmentsController extends Controller
                     $apt->is_paid ? 'Paid' : 'Free',
                     $apt->is_paid ? $apt->final_amount : '0.00',
                     $apt->synced_from_bansal_at?->format('d/m/Y h:i A')
-                ]);
+                ], escape: '\\');
             }
 
             fclose($file);

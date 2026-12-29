@@ -4,11 +4,11 @@ set -eo pipefail
 PROJECT_DIR="/home/bansallawyercrm"
 APP_USER="ubuntu"
 WEB_USER="www-data"
-PHP_FPM="php8.2-fpm"
+PHP_FPM="php8.4-fpm"
 SOURCE_DIR="/tmp/bansallawyercrm-build"
 
-# Resolve PHP binary. ondrej/php PPA installs as php8.2; fallback to php.
-if command -v php8.2 &>/dev/null; then PHP_BIN="php8.2"; else PHP_BIN="php"; fi
+# Resolve PHP binary. Prefer php8.4 from the ondrej/php PPA; fall back to php.
+if command -v php8.4 &>/dev/null; then PHP_BIN="php8.4"; else PHP_BIN="php"; fi
 
 # Resolve Composer binary.
 COMPOSER_BIN="/usr/local/bin/composer"

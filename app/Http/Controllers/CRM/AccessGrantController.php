@@ -478,7 +478,7 @@ class AccessGrantController extends Controller
                 'id', 'staff_id', 'admin_id', 'record_type', 'grant_type', 'access_type', 'status',
                 'approved_by_staff_id', 'quick_reason_code', 'office_id', 'requested_at', 'approved_at', 'starts_at', 'ends_at',
                 'revoked_at', 'revoke_reason', 'requester_note',
-            ]);
+            ], escape: '\\');
 
             $q = clone $base;
             $q->orderBy('id')->chunkById(500, function ($chunk) use ($out) {
@@ -501,7 +501,7 @@ class AccessGrantController extends Controller
                         optional($g->revoked_at)?->toIso8601String(),
                         $g->revoke_reason,
                         $g->requester_note,
-                    ]);
+                    ], escape: '\\');
                 }
             });
 

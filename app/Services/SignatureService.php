@@ -405,7 +405,7 @@ class SignatureService
     /**
      * Void a document
      */
-    public function void(Document $document, string $reason = null): bool
+    public function void(Document $document, ?string $reason = null): bool
     {
         try {
             $document->update([
@@ -441,7 +441,7 @@ class SignatureService
     /**
      * Associate a document with an entity (Client or Lead)
      */
-    public function associate(Document $document, string $entityType, int $entityId, string $note = null): bool
+    public function associate(Document $document, string $entityType, int $entityId, ?string $note = null): bool
     {
         try {
             $updates = match($entityType) {
@@ -498,7 +498,7 @@ class SignatureService
     /**
      * Associate a document with category-specific storage and matter
      */
-    public function associateWithCategory(Document $document, string $entityType, int $entityId, ?int $matterId, string $docCategory, string $note = null): bool
+    public function associateWithCategory(Document $document, string $entityType, int $entityId, ?int $matterId, string $docCategory, ?string $note = null): bool
     {
         try {
             if (! in_array($entityType, ['client', 'lead'], true)) {
@@ -585,7 +585,7 @@ class SignatureService
     /**
      * Detach a document from its association
      */
-    public function detach(Document $document, string $reason = null): bool
+    public function detach(Document $document, ?string $reason = null): bool
     {
         try {
             $oldClientId = $document->client_id;
