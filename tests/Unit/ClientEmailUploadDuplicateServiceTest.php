@@ -485,4 +485,113 @@ class ClientEmailUploadDuplicateServiceTest extends TestCase
         $this->assertNotNull($block);
         $this->assertSame('existing_email', $block['error_code']);
     }
+
+    #[Test]
+    public function staff_manual_upload_is_allowed_when_same_email_already_on_matter(): void
+    {
+        $this->app->detectEnvironment(fn () => 'production');
+
+        EmailLog::query()->create([
+            'subject' => 'Re: Subject: Information and documents required for ART submission',
+            'from_mail' => 'jessieturna2487@gmail.com',
+            'to_mail' => 'matter@example.com',
+            'client_id' => 10,
+            'client_matter_id' => 20,
+            'sync_assignment_status' => 'auto_assigned',
+            'synced_email_id' => 88,
+            'mail_body_type' => 'inbox',
+            'type' => 'client',
+            'mail_type' => 1,
+        ]);
+
+        $service = app(ClientEmailUploadDuplicateService::class);
+        $block = $service->buildManualUploadBlockResponse(
+            10,
+            20,
+            [
+                'subject' => 'Re: Subject: Information and documents required for ART submission',
+                'sender_email' => 'jessieturna2487@gmail.com',
+                'to_recipients' => ['matter@example.com'],
+            ],
+            '',
+            'inbox',
+            true
+        );
+
+        $this->assertNull($block);
+    }
+
+    #[Test]
+    public function staff_manual_upload_still_returns_unassigned_match_when_existing_copy_is_allowed(): void
+    {
+        $this->app->detectEnvironment(fn () => 'production');
+
+        EmailLog::query()->create([
+            'subject' => 'Documents required',
+            'from_mail' => 'client@example.com',
+            'client_id' => 10,
+            'client_matter_id' => 20,
+            'mail_body_type' => 'inbox',
+            'type' => 'client',
+            'mail_type' => 1,
+        ]);
+
+        EmailLog::query()->create([
+            'subject' => 'Documents required',
+            'from_mail' => 'client@example.com',
+            'sync_assignment_status' => 'unassigned',
+            'synced_email_id' => 91,
+            'mail_body_type' => 'inbox',
+            'type' => 'client',
+            'mail_type' => 1,
+        ]);
+
+        $service = app(ClientEmailUploadDuplicateService::class);
+        $block = $service->buildManualUploadBlockResponse(
+            10,
+            20,
+            [
+                'subject' => 'Documents required',
+                'sender_email' => 'client@example.com',
+            ],
+            '',
+            'inbox',
+            true
+        );
+
+        $this->assertNotNull($block);
+        $this->assertSame('unassigned_match', $block['error_code']);
+        $this->assertTrue($block['block_force_upload']);
+    }
+
+    #[Test]
+    public function outlook_style_upload_is_still_blocked_when_same_email_already_on_matter(): void
+    {
+        $this->app->detectEnvironment(fn () => 'production');
+
+        EmailLog::query()->create([
+            'subject' => 'Documents required',
+            'from_mail' => 'client@example.com',
+            'client_id' => 10,
+            'client_matter_id' => 20,
+            'mail_body_type' => 'inbox',
+            'type' => 'client',
+            'mail_type' => 1,
+        ]);
+
+        $service = app(ClientEmailUploadDuplicateService::class);
+        $block = $service->buildManualUploadBlockResponse(
+            10,
+            20,
+            [
+                'subject' => 'Documents required',
+                'sender_email' => 'client@example.com',
+            ],
+            '',
+            'inbox'
+        );
+
+        $this->assertNotNull($block);
+        $this->assertSame('existing_email', $block['error_code']);
+    }
 }

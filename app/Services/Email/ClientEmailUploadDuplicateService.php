@@ -9,8 +9,9 @@ use App\Services\EmailSync\UnassignedEmailUploadMatchService;
 use Carbon\Carbon;
 
 /**
- * Block manual .msg/.eml uploads when the same message already exists on the client
- * (Inbox or Sent). Unassigned Mail is only checked when there is no target client.
+ * Duplicate checks for .msg/.eml uploads.
+ * Staff manual uploads may save a second copy when the same message is already on the matter.
+ * Outlook add-in and no-client uploads still block. Unassigned Mail matching is unchanged.
  */
 class ClientEmailUploadDuplicateService
 {
@@ -28,7 +29,8 @@ class ClientEmailUploadDuplicateService
         ?int $clientMatterId,
         array $parsedData,
         string $fileHash,
-        string $mailType = 'inbox'
+        string $mailType = 'inbox',
+        bool $allowExistingOnFile = false
     ): ?array {
         $mailType = $mailType === 'sent' ? 'sent' : 'inbox';
 
@@ -73,6 +75,10 @@ class ClientEmailUploadDuplicateService
                 'existing_match' => $match,
                 'unassigned_match' => $unassignedSummary,
             ];
+        }
+
+        if ($allowExistingOnFile) {
+            return null;
         }
 
         return [

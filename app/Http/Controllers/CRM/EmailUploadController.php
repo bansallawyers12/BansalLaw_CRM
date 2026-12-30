@@ -14,6 +14,8 @@ use App\Models\EmailLog;
 use App\Models\EmailLogAttachment;
 use App\Services\Email\ClientEmailUploadDuplicateService;
 use App\Services\Email\EmailCalendarMergeService;
+use App\Services\Email\EmailLogRecipientBackfillService;
+use App\Services\EmailMatchingService;
 use App\Services\EmailSync\IncomingEmailSyncService;
 use App\Services\EmailSync\UnassignedEmailAssignmentService;
 use App\Services\EmailSync\UnassignedEmailUploadMatchService;
@@ -710,13 +712,18 @@ class EmailUploadController extends Controller
             );
 
             if (! $request->boolean('force_upload') && ! $isImapSyncMeta && $clientId) {
+                // Staff drag-drop / file-picker uploads have no sync meta. Allow a second
+                // copy when the same message is already on the matter. Outlook add-in still
+                // blocks via its own pre-check and this service (sync meta is present).
+                $allowExistingOnFile = empty($syncMeta);
                 $duplicateBlock = app(ClientEmailUploadDuplicateService::class)
                     ->buildManualUploadBlockResponse(
                         (int) $clientId,
                         $matterId,
                         $parsedData,
                         $fileHash,
-                        $mailType === 'sent' ? 'sent' : 'inbox'
+                        $mailType === 'sent' ? 'sent' : 'inbox',
+                        $allowExistingOnFile
                     );
                 if ($duplicateBlock !== null) {
                     return $duplicateBlock;
@@ -2192,7 +2199,7 @@ class EmailUploadController extends Controller
             $list = $parsedData[$fallbackKey] ?? [];
         }
         if ((! is_array($list) || $list === []) && $primaryKey === 'bcc_recipients') {
-            $fromHeaders = \App\Services\Email\EmailLogRecipientBackfillService::bccFromParsedHeaders($parsedData);
+            $fromHeaders = EmailLogRecipientBackfillService::bccFromParsedHeaders($parsedData);
             if ($fromHeaders !== '') {
                 return $fromHeaders;
             }
@@ -2559,7 +2566,7 @@ class EmailUploadController extends Controller
                 ->where('id', $matterId)
                 ->where('client_id', $clientId)
                 ->exists();
-        } elseif (app(\App\Services\EmailMatchingService::class)->allowsFilingWithoutMatter($clientId)) {
+        } elseif (app(EmailMatchingService::class)->allowsFilingWithoutMatter($clientId)) {
             $matterOk = true;
             $matterId = 0;
         }
