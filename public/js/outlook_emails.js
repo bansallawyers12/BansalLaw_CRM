@@ -6132,7 +6132,25 @@ function crmInitOutlookEmailsInterface() {
         if (imapUid > 0) {
             return false;
         }
-        return String(row.sync_source || '').toLowerCase() === 'upload';
+        const status = String(row.sync_assignment_status || '');
+        if (status === 'auto_assigned' || status === 'manual_assigned'
+            || status === 'unassigned' || status === 'unlinked') {
+            return false;
+        }
+        const source = String(row.sync_source || '').toLowerCase();
+        if (source === 'upload') {
+            return true;
+        }
+        if (source !== '') {
+            return false;
+        }
+        if (String(row.mailbox_email || '').trim() !== '') {
+            return false;
+        }
+        if (String(row.conversion_type || '') === 'conversion_email_fetch') {
+            return true;
+        }
+        return (parseInt(row.uploaded_doc_id, 10) || 0) > 0;
     }
 
     function shouldMergeClientMailListRows(existing, row) {

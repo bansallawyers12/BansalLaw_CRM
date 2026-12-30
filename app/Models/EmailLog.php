@@ -242,6 +242,65 @@ class EmailLog extends Authenticatable
     }
 
     /**
+     * Staff drag-drop / file-picker .msg/.eml copies only.
+     * Outlook add-in and IMAP rows stay out so All-mail can still collapse those duplicates.
+     *
+     * @param  Builder|\Illuminate\Database\Query\Builder  $query
+     */
+    public static function constrainStaffManualFileUploadOnMailLists($query, string $table = 'email_logs'): void
+    {
+        $table = $table === 'el_peer' ? 'el_peer' : 'email_logs';
+
+        $query->where($table.'.mail_type', 1)
+            ->where($table.'.client_id', '>', 0)
+            ->where(function ($q) use ($table) {
+                $q->whereNull($table.'.synced_email_id')
+                    ->orWhere($table.'.synced_email_id', 0);
+            })
+            ->where(function ($q) use ($table) {
+                $q->whereNull($table.'.imap_uid')
+                    ->orWhere($table.'.imap_uid', 0);
+            })
+            ->where(function ($q) use ($table) {
+                $q->whereNull($table.'.sync_assignment_status')
+                    ->orWhere($table.'.sync_assignment_status', '')
+                    ->orWhereNotIn($table.'.sync_assignment_status', [
+                        'auto_assigned',
+                        'manual_assigned',
+                        'unassigned',
+                        'unlinked',
+                    ]);
+            })
+            ->where(function ($q) use ($table) {
+                if (Schema::hasColumn('email_logs', 'sync_source')) {
+                    $q->where($table.'.sync_source', self::SYNC_SOURCE_UPLOAD)
+                        ->orWhere(function ($legacy) use ($table) {
+                            $legacy->where(function ($source) use ($table) {
+                                $source->whereNull($table.'.sync_source')
+                                    ->orWhere($table.'.sync_source', '');
+                            })->where(function ($mailbox) use ($table) {
+                                $mailbox->whereNull($table.'.mailbox_email')
+                                    ->orWhere($table.'.mailbox_email', '');
+                            })->where(function ($origin) use ($table) {
+                                $origin->where($table.'.conversion_type', 'conversion_email_fetch')
+                                    ->orWhereNotNull($table.'.uploaded_doc_id');
+                            });
+                        });
+
+                    return;
+                }
+
+                $q->where(function ($mailbox) use ($table) {
+                    $mailbox->whereNull($table.'.mailbox_email')
+                        ->orWhere($table.'.mailbox_email', '');
+                })->where(function ($origin) use ($table) {
+                    $origin->where($table.'.conversion_type', 'conversion_email_fetch')
+                        ->orWhereNotNull($table.'.uploaded_doc_id');
+                });
+            });
+    }
+
+    /**
      * Exclude calendar invites / ICS meeting events from mail lists only.
      * Hearing notices from HEARING_MAIL_LIST_AVAILABLE_FROM onward stay visible
      * (tagged as Hearing). Does not delete email_logs or calendar/hearing records.

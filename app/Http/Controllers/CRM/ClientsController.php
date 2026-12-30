@@ -7380,6 +7380,7 @@ class ClientsController extends Controller
 
     /**
      * All-mail folder can surface the same Message-ID as both CRM sent (mail_type 2) and imported/sent copy (mail_type 1).
+     * Staff manual .msg/.eml copies stay visible even when the same message is already on the matter.
      */
     protected function applyClientAllMailDuplicateScope($query): void
     {
@@ -7387,58 +7388,65 @@ class ClientsController extends Controller
             return;
         }
 
-        $query->whereNotExists(function ($sub) {
-            $sub->selectRaw('1')
-                ->from('email_logs as el_peer')
-                ->whereColumn('el_peer.client_id', 'email_logs.client_id')
-                ->where(function ($sameMatter) {
-                    $sameMatter->whereColumn('el_peer.client_matter_id', 'email_logs.client_matter_id')
-                        ->orWhere(function ($bothNull) {
-                            $bothNull->whereNull('el_peer.client_matter_id')
-                                ->whereNull('email_logs.client_matter_id');
-                        });
-                })
-                ->whereRaw('el_peer.id <> email_logs.id')
-                ->where(function ($sameMessage) {
-                    $sameMessage->where(function ($byMessageId) {
-                        $byMessageId->whereNotNull('email_logs.message_id')
-                            ->where('email_logs.message_id', '!=', '')
-                            ->whereColumn('el_peer.message_id', 'email_logs.message_id');
-                    })->orWhere(function ($byContent) {
-                        $byContent->whereColumn('el_peer.from_mail', 'email_logs.from_mail')
-                            ->whereColumn('el_peer.subject', 'email_logs.subject')
-                            ->whereRaw(
-                                'ABS(EXTRACT(EPOCH FROM (COALESCE(el_peer.fetch_mail_sent_time, el_peer.created_at) - COALESCE(email_logs.fetch_mail_sent_time, email_logs.created_at)))) <= 120'
-                            );
-                    });
-                })
-                ->where(function ($peerPreferred) {
-                    $peerPreferred->where(function ($sentWins) {
-                        $sentWins->where(function ($elPeerIsSent) {
-                            $elPeerIsSent->where('el_peer.mail_type', 2)
-                                ->orWhere('el_peer.mail_body_type', 'sent');
-                        })->where(function ($elCurrentNotSent) {
-                            $elCurrentNotSent->where('email_logs.mail_type', '!=', 2)
-                                ->where('email_logs.mail_body_type', '!=', 'sent');
-                        });
-                    })->orWhere(function ($tieBreaker) {
-                        $tieBreaker->where(function ($sameSentStatus) {
-                            $sameSentStatus->where(function ($bothSent) {
-                                $bothSent->where(function ($p) {
-                                    $p->where('el_peer.mail_type', 2)->orWhere('el_peer.mail_body_type', 'sent');
-                                })->where(function ($c) {
-                                    $c->where('email_logs.mail_type', 2)->orWhere('email_logs.mail_body_type', 'sent');
-                                });
-                            })->orWhere(function ($neitherSent) {
-                                $neitherSent->where(function ($p) {
-                                    $p->where('el_peer.mail_type', '!=', 2)->where('el_peer.mail_body_type', '!=', 'sent');
-                                })->where(function ($c) {
-                                    $c->where('email_logs.mail_type', '!=', 2)->where('email_logs.mail_body_type', '!=', 'sent');
-                                });
+        $query->where(function ($keep) {
+            $keep->where(function ($manual) {
+                \App\Models\EmailLog::constrainStaffManualFileUploadOnMailLists($manual);
+            })->orWhereNotExists(function ($sub) {
+                $sub->selectRaw('1')
+                    ->from('email_logs as el_peer')
+                    ->whereColumn('el_peer.client_id', 'email_logs.client_id')
+                    ->where(function ($sameMatter) {
+                        $sameMatter->whereColumn('el_peer.client_matter_id', 'email_logs.client_matter_id')
+                            ->orWhere(function ($bothNull) {
+                                $bothNull->whereNull('el_peer.client_matter_id')
+                                    ->whereNull('email_logs.client_matter_id');
                             });
-                        })->whereColumn('el_peer.id', '<', 'email_logs.id');
+                    })
+                    ->whereRaw('el_peer.id <> email_logs.id')
+                    ->where(function ($sameMessage) {
+                        $sameMessage->where(function ($byMessageId) {
+                            $byMessageId->whereNotNull('email_logs.message_id')
+                                ->where('email_logs.message_id', '!=', '')
+                                ->whereColumn('el_peer.message_id', 'email_logs.message_id');
+                        })->orWhere(function ($byContent) {
+                            $byContent->whereColumn('el_peer.from_mail', 'email_logs.from_mail')
+                                ->whereColumn('el_peer.subject', 'email_logs.subject')
+                                ->whereRaw(
+                                    'ABS(EXTRACT(EPOCH FROM (COALESCE(el_peer.fetch_mail_sent_time, el_peer.created_at) - COALESCE(email_logs.fetch_mail_sent_time, email_logs.created_at)))) <= 120'
+                                );
+                        });
+                    })
+                    ->where(function ($peerPreferred) {
+                        $peerPreferred->where(function ($sentWins) {
+                            $sentWins->where(function ($elPeerIsSent) {
+                                $elPeerIsSent->where('el_peer.mail_type', 2)
+                                    ->orWhere('el_peer.mail_body_type', 'sent');
+                            })->where(function ($elCurrentNotSent) {
+                                $elCurrentNotSent->where('email_logs.mail_type', '!=', 2)
+                                    ->where('email_logs.mail_body_type', '!=', 'sent');
+                            });
+                        })->orWhere(function ($tieBreaker) {
+                            $tieBreaker->where(function ($sameSentStatus) {
+                                $sameSentStatus->where(function ($bothSent) {
+                                    $bothSent->where(function ($p) {
+                                        $p->where('el_peer.mail_type', 2)->orWhere('el_peer.mail_body_type', 'sent');
+                                    })->where(function ($c) {
+                                        $c->where('email_logs.mail_type', 2)->orWhere('email_logs.mail_body_type', 'sent');
+                                    });
+                                })->orWhere(function ($neitherSent) {
+                                    $neitherSent->where(function ($p) {
+                                        $p->where('el_peer.mail_type', '!=', 2)->where('el_peer.mail_body_type', '!=', 'sent');
+                                    })->where(function ($c) {
+                                        $c->where('email_logs.mail_type', '!=', 2)->where('email_logs.mail_body_type', '!=', 'sent');
+                                    });
+                                });
+                            })->whereColumn('el_peer.id', '<', 'email_logs.id');
+                        });
+                    })
+                    ->whereNot(function ($peerManual) {
+                        \App\Models\EmailLog::constrainStaffManualFileUploadOnMailLists($peerManual, 'el_peer');
                     });
-                });
+            });
         });
     }
 
